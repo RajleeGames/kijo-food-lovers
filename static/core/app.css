@@ -3854,3 +3854,8 @@ body.wl-count-print{display:block!important;margin:0!important;padding:0!importa
 .sms-compose-grid .sms-check{font-size:12px;line-height:1.5;align-items:flex-start}
 .sms-compose-grid #smsManual>label{display:grid;gap:6px;font-size:11px;color:var(--muted)}
 .sms-compose-grid form .form-actions{margin-top:10px}
+
+/* Restore the sidebar without a dropdown transition or scroll anchoring jump. */
+.sidebar{overflow-anchor:none}
+.sidebar.sidebar-restoring .nav-submenu,
+.sidebar.sidebar-restoring .nav-group-chevron{transition:none!important}

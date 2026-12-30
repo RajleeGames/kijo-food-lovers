@@ -104,6 +104,50 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   });
 
+  /* Keep this tab's sidebar scroll and last open group across Django navigation. */
+  if(sidebar){
+    const key='kijo.sidebar.v1.'+(sidebar.dataset.sidebarUser||'current');
+    let saved=null;
+    try{saved=JSON.parse(sessionStorage.getItem(key)||'null');}catch(_){}
+    const rememberSidebar=()=>{
+      const openGroup=navGroups.find(group=>group.classList.contains('open'));
+      try{
+        sessionStorage.setItem(key,JSON.stringify({
+          top:Math.max(0,sidebar.scrollTop),
+          group:openGroup?.dataset.navGroup||null
+        }));
+      }catch(_){}
+    };
+    const activeGroup=navGroups.find(group=>group.classList.contains('active-group'));
+    const restoredGroup=activeGroup||navGroups.find(group=>group.dataset.navGroup===saved?.group);
+    // No animation while restoring the previous page's layout.
+    sidebar.classList.add('sidebar-restoring');
+    if(restoredGroup)openOnlyNavGroup(restoredGroup);
+    else if(saved)navGroups.forEach(group=>setNavGroup(group,false));
+    if(saved&&Number.isFinite(saved.top))sidebar.scrollTop=Math.max(0,saved.top);
+    // If a different section changed the height of the menu, keep the active tab visible.
+    const activeLink=sidebar.querySelector('.nav-subitem.active,.nav-item.active');
+    const visibleLink=(activeLink?.getClientRects().length?activeLink:null)||
+      activeGroup?.querySelector('.nav-group-toggle');
+    if(visibleLink?.getClientRects().length){
+      const outer=sidebar.getBoundingClientRect(),inner=visibleLink.getBoundingClientRect();
+      if(inner.top<outer.top+8)sidebar.scrollTop+=inner.top-outer.top-8;
+      else if(inner.bottom>outer.bottom-8)sidebar.scrollTop+=inner.bottom-outer.bottom+8;
+    }
+    requestAnimationFrame(()=>{
+      sidebar.classList.remove('sidebar-restoring');
+      rememberSidebar();
+    });
+    sidebar.addEventListener('scroll',rememberSidebar,{passive:true});
+    sidebar.addEventListener('click',event=>{
+      if(event.target.closest('.nav-group-toggle,.nav-item,.nav-subitem,.brand')){
+        rememberSidebar();
+        requestAnimationFrame(rememberSidebar);
+      }
+    });
+    window.addEventListener('pagehide',rememberSidebar);
+  }
+
   const userMenuWrap=$('#userMenuWrap'), userMenuBtn=$('#userMenuBtn'), userMenu=$('#userMenu');
   const setUserMenu=open=>{
     if(!userMenuBtn||!userMenu)return;
@@ -853,6 +897,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if (!loader) return;
 
   const loaderText = document.getElementById('mfpPageLoaderText');
+  let sidebarNavigation = false;
 
   const setMessage = (message) => {
     if (loaderText && message) loaderText.textContent = message;
@@ -877,7 +922,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
 
   /* Important for Back/Forward Cache: never return to a page with the loader stuck. */
-  window.addEventListener('pageshow', hideLoader);
+  window.addEventListener('pageshow', () => {sidebarNavigation=false; hideLoader();});
 
   /* Show only for normal internal navigation. */
   document.addEventListener('click', (event) => {
@@ -911,6 +956,9 @@ document.addEventListener('DOMContentLoaded',()=>{
       return;
     }
 
+    // Sidebar navigation should not cover the entire application with a spinner.
+    sidebarNavigation = Boolean(link.closest('#sidebar'));
+    if(sidebarNavigation){hideLoader(); return;}
     showLoader(link.dataset.loadingMessage || (document.documentElement.lang==='sw'?"Inapakia…":'Loading…'));
   });
 
@@ -921,6 +969,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if (form.dataset.noLoader === 'true') return;
     if (!form.checkValidity()) return;
 
+    sidebarNavigation=false;
     const isLogin = form.classList.contains('login-form');
     const message = form.dataset.loadingMessage || (isLogin ? 'Signing in…' : 'Saving…');
 
@@ -941,7 +990,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    * the completed receipt after a successful AJAX request.
    */
   window.addEventListener('beforeunload', () => {
-    if (!loader.classList.contains('is-active')) showLoader((document.documentElement.lang==='sw'?"Inapakia…":'Loading…'));
+    if (!sidebarNavigation && !loader.classList.contains('is-active')) showLoader((document.documentElement.lang==='sw'?"Inapakia…":'Loading…'));
   });
 })();
 

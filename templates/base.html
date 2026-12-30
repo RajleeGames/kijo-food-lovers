@@ -6,7 +6,7 @@
   <meta name="kijo-branch" content="{{active_branch.pk}}">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}{{ shop.name }}{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'core/app.css' %}?v=kijo-v6">
+  <link rel="stylesheet" href="{% static 'core/app.css' %}?v=kijo-sidebar-v62">
 <link rel="stylesheet" href="{% static 'core/product_select_search.css' %}?v=kijo-v6">
 </head>
 <body class="app-body {% block body_class %}{% endblock %}">
@@ -25,7 +25,7 @@
 </div>
 
 <div class="app-shell">
-  <aside class="sidebar" id="sidebar" aria-label="{% if en %}Main sidebar{% else %}Menyu kuu{% endif %}">
+  <aside class="sidebar" id="sidebar" data-sidebar-user="{{ request.user.pk }}" aria-label="{% if en %}Main sidebar{% else %}Menyu kuu{% endif %}">
     <div class="sidebar-inner">
       <a class="brand" href="{% url 'dashboard' %}" title="{{ shop.name }}">
         {% if shop.logo %}
@@ -242,7 +242,7 @@
 {% block scripts %}{% endblock %}
 
 
-<script src="{% static 'core/app.js' %}?v=kijo-v6"></script>
+<script src="{% static 'core/app.js' %}?v=kijo-sidebar-v62"></script>
 <script src="{% static 'core/product_select_search.js' %}?v=kijo-full3"></script>
 </body>
 </html>

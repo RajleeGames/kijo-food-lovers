@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% load shop %}
+{% block page_title %}{% t 'Mawasiliano' 'Contact' %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if c.pk %}{% t 'Badili mawasiliano' 'Edit contact' %}{% else %}{% t 'Ongeza mawasiliano' 'Add contact' %}{% endif %}</h1><a class="btn btn-secondary" href="{% url 'sms_contacts' %}">{% t 'Rudi' 'Back' %}</a></div>
+{% for error in errors %}<div class="alert error">{{error}}</div>{% endfor %}
+<section class="card sms-narrow"><form class="form-body" method="post">{% csrf_token %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}"><label>{% t 'Jina' 'Name' %}<input name="name" class="form-control" maxlength="120" value="{{c.name}}" required></label><label>{% t 'Namba ya simu' 'Mobile number' %}<input name="phone" type="tel" class="form-control" maxlength="40" value="{{c.phone}}" required></label><label class="sms-check"><input type="checkbox" name="opted_in" value="yes" {% if c.opted_in %}checked{% endif %}> {% t 'Mteja ameruhusu kupokea SMS za pamoja.' 'Customer has agreed to receive manual/group SMS.' %}</label><div class="form-actions"><a class="btn btn-secondary" href="{% url 'sms_contacts' %}">{% t 'Ghairi' 'Cancel' %}</a><button class="btn btn-primary">{% t 'Hifadhi' 'Save' %}</button></div></form></section>{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% load shop %}
+{% block page_title %}{% t 'SMS za malipo' 'SMS automations' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% t 'SMS za malipo' 'SMS automations' %}</h1><p>{% t 'Dhibiti SMS za matawi yote.' 'Manage notifications for all branches.' %}</p></div><a href="{% url 'sms_hub' %}" class="btn btn-secondary">{% t 'Rudi' 'Back' %}</a></div>
+<form method="post" class="sms-settings-form">{% csrf_token %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">
+{% if form.errors %}<div class="alert error">{{form.errors}}</div>{% endif %}
+<section class="card"><div class="card-head"><h2>{% t 'SMS za moja kwa moja' 'Automatic notifications' %}</h2></div><div class="form-body">
+<label class="toggle-row"><span><span class="toggle-title">{% t 'Malipo ya mauzo' 'Sale payments' %}</span><small>{% t 'Taslimu, pesa kwa simu na benki.' 'Cash, mobile money and bank.' %}</small></span>{{form.sale_enabled}}</label>
+<label class="toggle-row"><span><span class="toggle-title">{% t 'Mauzo ya mkopo' 'Credit sales' %}</span><small>{% t 'Pia deni jipya kwenye Ninaowadai.' 'Also new manual receivables.' %}</small></span>{{form.credit_enabled}}</label>
+<label class="toggle-row"><span><span class="toggle-title">{% t 'Malipo ya deni' 'Debt repayments' %}</span><small>{% t 'Kiasi kilicholipwa na salio linalobaki.' 'Amount paid and remaining balance.' %}</small></span>{{form.repayment_enabled}}</label>
+</div></section>
+<div class="form-actions"><a href="{% url 'sms_hub' %}" class="btn btn-secondary">{% t 'Ghairi' 'Cancel' %}</a><button class="btn btn-primary">{% t 'Hifadhi mipangilio' 'Save settings' %}</button></div></form>
+{% endblock %}

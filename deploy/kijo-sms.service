@@ -1,0 +1,20 @@
+[Unit]
+Description=KIJO FOOD LOVERS Beem SMS queue
+After=network-online.target kijo-gunicorn.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kijo
+Group=kijo
+WorkingDirectory=/var/www/kijo-food-lovers
+EnvironmentFile=/etc/kijo-food-lovers/kijo.env
+UMask=0027
+ExecStart=/var/www/kijo-food-lovers/.venv/bin/python manage.py process_kijo_sms --watch
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

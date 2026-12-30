@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% load mfp %}
+{% block page_title %}{% if en %}Sales{% else %}Mauzo{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{% if en %}Sales history{% else %}Historia ya mauzo{% endif %}</h1><p>{% if en %}Completed and voided transactions with discounts, payment methods and profit control.{% else %}Mauzo yaliyokamilika na yaliyobatilishwa, mapunguzo, malipo na faida.{% endif %}</p></div>
+  <a class="btn btn-primary" href="{% url 'pos' %}">{% if en %}New sale{% else %}Mauzo mapya{% endif %}</a>
+</div>
+<section class="card"><div class="table-wrap"><table>
+<thead><tr><th>{% if en %}Receipt{% else %}Risiti{% endif %}</th><th>{% if en %}Date{% else %}Tarehe{% endif %}</th><th>{% if en %}Cashier{% else %}Keshia{% endif %}</th><th>{% if en %}Customer{% else %}Mteja{% endif %}</th><th>{% if en %}Payment{% else %}Malipo{% endif %}</th><th>{% if en %}Discount{% else %}Punguzo{% endif %}</th><th>{% if en %}Total{% else %}Jumla{% endif %}</th>{% if branch_manager %}<th>{% if en %}Profit{% else %}Faida{% endif %}</th>{% endif %}<th>{% if en %}Status{% else %}Hali{% endif %}</th></tr></thead>
+<tbody>
+{% for s in sales %}
+<tr>
+<td><a class="table-link" href="{% url 'sale_detail' s.id %}">{{ s.receipt_no }}</a></td>
+<td>{{ s.sold_at|date:'d M Y H:i' }}</td>
+<td>{{ s.cashier.get_full_name|default:s.cashier.username }}</td>
+<td>{% if s.customer %}<a class="table-link" href="{% url 'customer_detail' s.customer.id %}">{{ s.customer.name }}</a>{% elif s.customer_name %}{{ s.customer_name }}{% else %}—{% endif %}</td>
+<td>{{ s.get_payment_method_display|sw_text }}</td>
+<td>{{ s.item_discount_total|add:s.sale_discount|money }}</td>
+<td><strong>{{ s.grand_total|money }}</strong></td>
+{% if branch_manager %}<td>{{ s.profit_total|money }}</td>{% endif %}
+<td><span class="badge {{ s.status }}">{{ s.get_status_display|sw_text }}</span></td>
+</tr>
+{% empty %}<tr><td colspan="9" class="empty">{% if en %}No sales yet.{% else %}Bado hakuna mauzo.{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% load shop l10n %}
+{% if o.status == 'pending' or o.status == 'verified' %}
+<section class="card ko-add-card" id="ko-add-card">
+  <div class="ko-filter-head"><h2>{% t 'Ongeza bidhaa' 'Add product' %}</h2></div>
+  {% if add_units %}
+  <form method="post" class="ko-add-form" id="ko-add-form">
+    {% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}<input type="hidden" name="version" value="{{version}}">
+    <label class="ko-add-unit">{% t 'Bidhaa na kipimo' 'Product and unit' %}
+      <input type="search" id="ko-add-search" class="form-control" autocomplete="off" placeholder="{% t 'Tafuta bidhaa au kipimo' 'Search product or unit' %}" aria-label="{% t 'Tafuta bidhaa' 'Search products' %}">
+      <select name="unit_id" id="ko-add-unit" data-native-select class="form-control" required>
+        <option value="">{% t 'Chagua bidhaa' 'Choose product' %}</option>
+        {% for u in add_units %}<option value="{{u.id}}" data-price="{{u.price|unlocalize}}" data-stock="{{u.available|unlocalize}}" data-base="{{u.base_unit}}" data-conversion="{{u.conversion|unlocalize}}">{{u.label}} · TZS {{u.price|n}}</option>{% endfor %}
+      </select>
+      <small id="ko-add-stock" class="muted"></small>
+    </label>
+    <label>{% t 'Kiasi' 'Quantity' %}<input type="number" inputmode="decimal" step=".001" min=".001" name="quantity" class="form-control" value="1" required><small id="ko-add-price" class="muted"></small></label>
+    <button type="submit" class="btn btn-primary" name="action" value="add">+ {% t 'Ongeza' 'Add item' %}</button>
+    <p class="ko-add-note muted">{% if o.status == 'verified' %}{% t 'Ukiongeza bidhaa, kagua oda yote tena kabla ya kulipa.' 'Adding an item requires checking all goods again before payment.' %}{% else %}{% t 'Namba ya oda haitabadilika. Chapisha tena baada ya kuongeza.' 'The order number stays the same. Reprint after adding.' %}{% endif %}</p>
+  </form>
+  {% else %}<p class="ko-add-note muted">{% t 'Hakuna bidhaa nyingine stoo.' 'No other stock is available.' %}</p>{% endif %}
+</section>
+{% endif %}

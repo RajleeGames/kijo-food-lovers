@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% load static %}
+{% block page_title %}{% if en %}Quick stock correction{% else %}Sahihisha stoo haraka{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if en %}Quick stock correction{% else %}Sahihisha stoo haraka{% endif %}</h1><p>{% if en %}Physical shop count · Same order as Print A4{% else %}Hesabu ya dukani · Mpangilio wa A4{% endif %}</p></div><div class="head-actions"><a class="btn btn-secondary" href="{% url 'stock' %}">{% if en %}Stock control{% else %}Usimamizi wa stoo{% endif %}</a><a class="btn btn-secondary" href="{% url 'stock_count_print' %}" target="_blank" rel="noopener">{% if en %}Print A4{% else %}Chapisha A4{% endif %}</a></div></div>
+<section class="card wl-qstock" id="quickStock">
+  {% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+  <div class="wl-qstock-tools">
+    <input type="search" id="qsSearch" class="form-control" placeholder="{% if en %}Search product or category…{% else %}Tafuta bidhaa au kundi…{% endif %}" aria-label="{% if en %}Search product or category{% else %}Tafuta bidhaa au kundi{% endif %}" autocomplete="off">
+    <label class="wl-qstock-check"><input type="checkbox" id="qsPending"> {% if en %}Unsaved only{% else %}Zisizohifadhiwa tu{% endif %}</label>
+    <span id="qsSummary" role="status">{{ rows|length }} {% if en %}products{% else %}bidhaa{% endif %}</span>
+  </div>
+  <div class="wl-qstock-note">{% if en %}Enter the actual shop quantity in any unit, or combine cartons and loose pieces. Blank means untouched; enter{% else %}Weka kiasi halisi kwa kipimo chochote au changanya katoni na vipande. Acha wazi bila kubadili au weka{% endif %} <strong>0</strong> {% if en %}for empty stock. Pause sales, purchases and stock movements while correcting.{% else %}ikiwa stoo imeisha. Sitisha mauzo, manunuzi na uhamishaji unapohesabu.{% endif %}</div>
+  <label class="wl-qstock-reason">{% if en %}Reason{% else %}Sababu{% endif %} <input id="qsReason" class="form-control" maxlength="100" value="Physical stock count"></label>
+  <div class="table-wrap wl-qstock-table"><table><thead><tr><th>No.</th><th>{% if en %}Product{% else %}Bidhaa{% endif %}</th><th>{% if en %}Current stock{% else %}Stoo ya sasa{% endif %}</th><th>{% if en %}Physical count (enter actual){% else %}Hesabu halisi (weka kiasi halisi){% endif %}</th><th>{% if en %}New base total{% else %}Jumla mpya ya msingi{% endif %}</th><th>{% if en %}Action{% else %}Kitendo{% endif %}</th></tr></thead><tbody>
+    {% for row in rows %}<tr data-qs-row data-url="{% url 'quick_stock_save' row.product.pk %}" data-token="{{ row.token }}" data-current="{{ row.current }}" data-cost="{{ row.cost }}" data-base="{{ row.product.base_unit }}" data-search="{{ row.product.name }} {{ row.product.category.name }}">
+      <td>{{ forloop.counter }}</td><td class="wl-qstock-name">{{ row.product.name }}<small>{{ row.product.category.name }}</small></td>
+      <td class="wl-qstock-current"><span data-qs-current>{{ row.current }}</span> <small>{{ row.product.base_unit }}</small></td>
+      <td><div class="wl-qstock-units">{% for unit in row.units %}<label title="1 {{ unit.label }} = {{ unit.factor }} {{ row.product.base_unit }}"><span>{{ unit.label }}</span><input class="form-control" type="number" min="0" step="0.001" inputmode="decimal" data-qs-count="{{ unit.id }}" data-factor="{{ unit.factor }}" placeholder="{% if forloop.first %}{{ row.current }}{% else %}—{% endif %}" aria-label="{{ row.product.name }} — {{ unit.label }}">{% if not forloop.first %}<small>× {{ unit.factor }} {{ row.product.base_unit }}</small>{% endif %}</label>{% endfor %}</div>
+        <label class="wl-qstock-cost" data-qs-cost-wrap hidden>{% if en %}Buying cost /{% else %}Gharama ya ununuzi /{% endif %} {{ row.product.base_unit }} {% if en %}(TZS, required only for increase if unknown){% else %}(TZS, kwa ongezeko tu ikiwa gharama haijulikani){% endif %}<input class="form-control" type="number" min="0" step="0.000001" data-qs-cost placeholder="{% if en %}Verified cost{% else %}Gharama iliyohakikiwa{% endif %}"></label>
+      </td><td><span data-qs-total>—</span> <small>{{ row.product.base_unit }}</small><small data-qs-diff></small></td>
+      <td><button type="button" class="btn btn-secondary btn-sm" data-qs-save disabled>{% if en %}Save{% else %}Hifadhi{% endif %}</button><small class="wl-qstock-status" data-qs-status role="status"></small></td>
+    </tr>{% empty %}<tr><td colspan="6">{% if en %}No products to count.{% else %}Hakuna bidhaa za kuhesabu.{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="wl-qstock-footer"><span id="qsFooter" role="status">{% if en %}Only entered counts will be saved.{% else %}Hesabu ulizoingiza pekee zitahifadhiwa.{% endif %}</span><button type="button" class="btn btn-primary" id="qsSaveAll" disabled>{% if en %}Save all changed rows{% else %}Hifadhi safu zote zilizobadilika{% endif %}</button></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'core/quick_stock.js' %}?v=20261217-v12-6" defer></script>{% endblock %}

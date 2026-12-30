@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% load shop %}
+{% block page_title %}{% t 'Oda' 'Orders' %}{% endblock %}
+{% block content %}
+<div class="page-head ko-heading">
+  <div><h1>{% t 'Oda' 'Order management' %}</h1><p>{% t 'Andika oda, kagua bidhaa, pokea malipo.' 'Orders, goods verification and payments.' %}</p></div>
+  <div class="head-actions"><a href="{% url 'pos' %}" class="btn btn-primary">+ {% t 'Oda mpya' 'New order' %}</a></div>
+</div>
+<div class="ko-metrics">
+{% for st in stats %}
+<a class="card ko-metric {{st.key}}{% if status == st.key %} selected{% endif %}" href="{% querystring status=st.key page=None %}"><div><span class="ko-dot"></span>{% if en %}{{st.en}}{% else %}{{st.sw}}{% endif %}</div><strong>{{st.count|n}}</strong><small>TZS {{st.total|n}}</small></a>
+{% endfor %}
+</div>
+<section class="card ko-filter-card">
+  <div class="ko-filter-head"><div><h2>{% t 'Tafuta oda' 'Find orders' %}</h2><p>{% t 'Jumla ya oda ambazo hazijalipwa' 'Open order value' %} <strong>TZS {{open_total|n}}</strong></p></div><a class="text-link" href="{% url 'orders' %}?start={{today}}&amp;end={{today}}">{% t 'Oda za leo' "Today's orders" %}</a></div>
+  <form method="get" class="ko-filters">
+    <label>{% t 'Tafuta' 'Search' %}<input class="form-control" name="q" value="{{q}}" placeholder="{% t 'Oda, risiti, jina au simu' 'Order, receipt, customer or phone' %}"></label>
+    <label>{% t 'Kuanzia' 'From' %}<input class="form-control" type="date" name="start" value="{{start}}"></label>
+    <label>{% t 'Hadi' 'To' %}<input class="form-control" type="date" name="end" value="{{end}}"></label>
+    <label>{% t 'Hali' 'Status' %}<select data-native-select class="form-control" name="status"><option value="">{% t 'Zote' 'All' %}</option>{% for st in stats %}<option value="{{st.key}}" {% if status == st.key %}selected{% endif %}>{% if en %}{{st.en}}{% else %}{{st.sw}}{% endif %}</option>{% endfor %}</select></label>
+    <label>{% t 'Mpangilio' 'Sort' %}<select data-native-select class="form-control" name="sort"><option value="newest" {% if sort == 'newest' %}selected{% endif %}>{% t 'Mpya kwanza' 'Newest first' %}</option><option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>{% t 'Za zamani kwanza' 'Oldest first' %}</option><option value="amount" {% if sort == 'amount' %}selected{% endif %}>{% t 'Thamani kubwa kwanza' 'Highest amount' %}</option></select></label>
+    <div class="ko-filter-actions"><button type="submit" class="btn btn-primary">{% t 'Tafuta' 'Search' %}</button><a class="btn btn-secondary" href="{% url 'orders' %}">{% t 'Ondoa' 'Reset' %}</a></div>
+  </form>
+</section>
+{% include '_list.html' %}
+{% endblock %}

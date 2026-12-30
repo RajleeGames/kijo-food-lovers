@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% load mfp shop %}
+{% block page_title %}{% t 'Matawi' 'Branches' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% t 'Matawi' 'Branches' %}</h1><p>{% t 'Linganisha mauzo na stoo za matawi yote.' 'Compare sales and stock across all branches.' %}</p></div><div class="head-actions"><a class="btn btn-secondary" href="{% url 'branch_transfers' %}">{% t 'Hamisha stoo' 'Stock transfers' %}</a><a class="btn btn-primary" href="{% url 'branch_create' %}">{% t 'Ongeza tawi' 'Add branch' %}</a></div></div>
+<section class="card branch-filter"><form method="get" class="date-filter"><label>{% t 'Kuanzia' 'From' %}<input type="date" class="form-control" name="start" value="{{start|date:'Y-m-d'}}"></label><label>{% t 'Hadi' 'To' %}<input type="date" class="form-control" name="end" value="{{end|date:'Y-m-d'}}"></label><button class="btn btn-secondary">{% t 'Tafuta' 'Apply' %}</button></form></section>
+<div class="kpi-grid branch-kpis">
+<div class="kpi-card"><span>{% t 'Mauzo yote' 'Total sales' %}</span><strong>{{totals.sales|money}} <small>TZS</small></strong><em>{{totals.count}} {% t 'mauzo' 'sales' %}</em></div>
+<div class="kpi-card"><span>{% t 'Matumizi yote' 'Total expenses' %}</span><strong>{{totals.expense|money}} <small>TZS</small></strong></div>
+<div class="kpi-card"><span>{% t 'Faida halisi' 'Net profit' %}</span><strong>{{totals.profit|money}} <small>TZS</small></strong></div>
+<div class="kpi-card"><span>{% t 'Thamani ya stoo sasa' 'Current stock value' %}</span><strong>{{totals.value|money}} <small>TZS</small></strong></div>
+</div>
+<section class="card"><div class="card-head"><div><h2>{% t 'Matawi yote' 'All branches' %}</h2></div></div><div class="table-wrap"><table class="branch-comparison"><thead><tr><th>{% t 'Tawi' 'Branch' %}</th><th>{% t 'Mauzo (TZS)' 'Sales (TZS)' %}</th><th>{% t 'Matumizi' 'Expenses' %}</th><th>{% t 'Faida' 'Net profit' %}</th><th>{% t 'Stoo sasa' 'Stock value now' %}</th><th>{% t 'Oda wazi' 'Open orders' %}</th><th>{% t 'Vitendo' 'Actions' %}</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><strong>{{r.branch.name}}</strong><small class="cell-sub">{{r.branch.code}} · {{r.branch.address|default:shop.address}}</small></td><td>{{r.sales|money}}</td><td>{{r.expense|money}}</td><td>{{r.profit|money}}</td><td>{{r.value|money}}</td><td>{{r.orders}}</td><td><div class="row-actions"><a class="btn btn-secondary btn-sm" href="{% url 'branch_edit' r.branch.pk %}">{% t 'Hariri' 'Edit' %}</a>{% if r.branch.pk == active_branch.pk %}<span class="branch-current">{% t 'Tawi la sasa' 'Current branch' %}</span>{% elif r.branch.active %}<form method="post" action="{% url 'branch_switch' %}">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}<button name="branch" value="{{r.branch.pk}}" class="btn btn-primary btn-sm">{% t 'Fungua' 'Open' %}</button></form>{% endif %}</div></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

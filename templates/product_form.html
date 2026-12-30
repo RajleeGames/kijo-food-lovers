@@ -1,0 +1,449 @@
+{% extends 'base.html' %}{% load guta_numbers %}
+{% load mfp %}
+
+{% block page_title %}{{ title|sw_text }}{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <h1>{{ title|sw_text }}</h1>
+        <p>
+            {% if en %}Keep physical stock separate from the selling units customers use.{% else %}Tenganisha kipimo cha stoo na vipimo vya kuuza.{% endif %}
+        </p>
+    </div>
+
+    <a href="{% url 'products' %}" class="btn btn-secondary">
+        {% if en %}Back{% else %}Rudi{% endif %}
+    </a>
+</div>
+
+
+<div class="content-grid {% if product %}two-one{% endif %}">
+
+    <!-- =========================================================
+         PRODUCT DETAILS
+         ========================================================= -->
+    <section class="card form-section-card">
+
+        <div class="card-head">
+            <div>
+                <h2>{% if en %}Product details{% else %}Taarifa za bidhaa{% endif %}</h2>
+                <p>
+                    {% if en %}The base unit is the physical stock unit used for all calculations.{% else %}Kipimo cha msingi hutumika kwa hesabu zote za stoo.{% endif %}
+                </p>
+            </div>
+        </div>
+
+        <form method="post" class="form-body" novalidate>
+            {% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+
+            <input type="hidden" name="action" value="product">
+
+
+            <!-- PRODUCT NON-FIELD ERRORS -->
+            {% if form.non_field_errors %}
+                <div class="alert error">
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+
+            <!-- PRODUCT NAME -->
+            <div class="form-group {% if form.name.errors %}has-error{% endif %}">
+                <label for="{{ form.name.id_for_label }}">
+                    {% if en %}Product name{% else %}Jina la bidhaa{% endif %}
+                </label>
+
+                {{ form.name }}
+
+                {% if form.name.errors %}
+                    <div class="field-error-box">
+                        <div class="field-error-icon">!</div>
+
+                        <div class="field-error-content">
+                            <strong>{% if en %}Check product name{% else %}Kagua jina la bidhaa{% endif %}</strong>
+
+                            {% for error in form.name.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% elif form.name.help_text %}
+                    <span class="field-note">
+                        {{ form.name.help_text|sw_text }}
+                    </span>
+                {% endif %}
+            </div>
+
+
+            <div class="form-grid two">
+
+                <!-- CATEGORY -->
+                <div class="form-group {% if form.category.errors %}has-error{% endif %}">
+                    <label for="{{ form.category.id_for_label }}">
+                        {% if en %}Category{% else %}Kundi{% endif %}
+                    </label>
+
+                    {{ form.category }}
+
+                    {% if form.category.errors %}
+                        <div class="field-error-box">
+                            <div class="field-error-icon">!</div>
+
+                            <div class="field-error-content">
+                                <strong>{% if en %}Check category{% else %}Kagua kundi{% endif %}</strong>
+
+                                {% for error in form.category.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+
+                <!-- BASE UNIT -->
+                <div class="form-group {% if form.base_unit.errors %}has-error{% endif %}">
+                    <label for="{{ form.base_unit.id_for_label }}">
+                        {% if en %}Base unit{% else %}Kipimo cha msingi{% endif %}
+                    </label>
+
+                    {{ form.base_unit }}
+
+                    {% if base_unit_locked %}
+                        <span class="field-note">
+                            {% if en %}Locked because stock or transaction history already exists.{% else %}Imefungwa kwa sababu tayari kuna stoo au miamala.{% endif %}
+                        </span>
+                    {% elif form.base_unit.help_text %}
+                        <span class="field-note">
+                            {{ form.base_unit.help_text|sw_text }}
+                        </span>
+                    {% endif %}
+
+                    {% if form.base_unit.errors %}
+                        <div class="field-error-box">
+                            <div class="field-error-icon">!</div>
+
+                            <div class="field-error-content">
+                                <strong>{% if en %}Check base unit{% else %}Kagua kipimo cha msingi{% endif %}</strong>
+
+                                {% for error in form.base_unit.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+
+            <!-- LOW STOCK -->
+            <div class="form-group {% if form.low_stock_level.errors %}has-error{% endif %}">
+                <label for="{{ form.low_stock_level.id_for_label }}">
+                    {% if en %}Low stock level{% else %}Kiwango cha stoo ndogo{% endif %}
+                </label>
+
+                {{ form.low_stock_level }}
+
+                {% if form.low_stock_level.errors %}
+                    <div class="field-error-box">
+                        <div class="field-error-icon">!</div>
+
+                        <div class="field-error-content">
+                            <strong>{% if en %}Check low stock level{% else %}Kagua kiwango cha tahadhari{% endif %}</strong>
+
+                            {% for error in form.low_stock_level.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+
+            <!-- PRODUCT ACTIVE -->
+            <label class="toggle-row">
+                <span>
+                    <span class="toggle-title">
+                        {% if en %}Active product{% else %}Bidhaa inayotumika{% endif %}
+                    </span>
+
+                    <small>
+                        {% if en %}Available for new stock and sales.{% else %}Inapatikana kwa stoo na mauzo mapya.{% endif %}
+                    </small>
+                </span>
+
+                {{ form.is_active }}
+            </label>
+
+            {% if form.is_active.errors %}
+                <div class="field-error-box">
+                    <div class="field-error-icon">!</div>
+
+                    <div class="field-error-content">
+                        {% for error in form.is_active.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">
+                    {% if en %}Save product{% else %}Hifadhi bidhaa{% endif %}
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+
+    {% if product %}
+
+    <!-- =========================================================
+         ADD SELLING UNIT
+         ========================================================= -->
+    <section class="card form-section-card">
+
+        <div class="card-head">
+            <div>
+                <h2>{% if en %}Add selling unit{% else %}Ongeza kipimo cha kuuza{% endif %}</h2>
+
+                <p>
+                    {% if en %}Examples: Tray = 30 PCS, Half litre = 500 ML.{% else %}Mfano wa vipimo ni trei yenye vipande 30 au nusu lita yenye ML 500.{% endif %}
+                </p>
+            </div>
+        </div>
+
+
+        <form method="post" class="form-body" novalidate>
+            {% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+
+            <input type="hidden" name="action" value="unit">
+
+
+            <!-- SELLING UNIT NON-FIELD ERRORS -->
+            {% if unit_form.non_field_errors %}
+                <div class="alert error">
+                    {% for error in unit_form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+
+            <div class="form-grid two">
+
+                <!-- UNIT NAME -->
+                <div class="form-group {% if unit_form.name.errors %}has-error{% endif %}">
+                    <label for="{{ unit_form.name.id_for_label }}">
+                        {% if en %}Unit name{% else %}Jina la kipimo{% endif %}
+                    </label>
+
+                    {{ unit_form.name }}
+
+                    {% if unit_form.name.errors %}
+                        <div class="field-error-box">
+                            <div class="field-error-icon">!</div>
+
+                            <div class="field-error-content">
+                                <strong>{% if en %}Check unit name{% else %}Kagua jina la kipimo{% endif %}</strong>
+
+                                {% for error in unit_form.name.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                    {% elif unit_form.name.help_text %}
+
+                        <span class="field-note">
+                            {{ unit_form.name.help_text|sw_text }}
+                        </span>
+
+                    {% endif %}
+                </div>
+
+
+                <!-- UNIT SYMBOL -->
+                <div class="form-group {% if unit_form.symbol.errors %}has-error{% endif %}">
+                    <label for="{{ unit_form.symbol.id_for_label }}">
+                        {% if en %}Symbol{% else %}Alama{% endif %}
+                    </label>
+
+                    {{ unit_form.symbol }}
+
+                    {% if unit_form.symbol.errors %}
+                        <div class="field-error-box">
+                            <div class="field-error-icon">!</div>
+
+                            <div class="field-error-content">
+                                <strong>{% if en %}Check symbol{% else %}Kagua alama{% endif %}</strong>
+
+                                {% for error in unit_form.symbol.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                    {% elif unit_form.symbol.help_text %}
+
+                        <span class="field-note">
+                            {{ unit_form.symbol.help_text|sw_text }}
+                        </span>
+
+                    {% endif %}
+                </div>
+
+            </div>
+
+
+            <!-- CONVERSION -->
+            <div class="form-group {% if unit_form.conversion_to_base.errors %}has-error{% endif %}">
+                <label for="{{ unit_form.conversion_to_base.id_for_label }}">
+                    {% if en %}Conversion to base{% else %}Uwiano kwa kipimo cha msingi{% endif %}
+                </label>
+
+                {{ unit_form.conversion_to_base }}
+
+                {% if unit_form.conversion_to_base.errors %}
+                    <div class="field-error-box">
+                        <div class="field-error-icon">!</div>
+
+                        <div class="field-error-content">
+                            <strong>{% if en %}Check conversion{% else %}Kagua uwiano{% endif %}</strong>
+
+                            {% for error in unit_form.conversion_to_base.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                {% else %}
+
+                    <span class="field-note">
+                        {% if en %}How much base stock one of this unit removes.
+                        Example: if base stock is KG, 0.5 means half a kilogram.{% else %}Kiasi cha msingi kinachotoka kwa kila kipimo. Kwa KG, 0.5 ni nusu kilo.{% endif %}
+                    </span>
+
+                {% endif %}
+            </div>
+
+
+            <!-- SELLING PRICE -->
+            <div class="form-group {% if unit_form.selling_price.errors %}has-error{% endif %}">
+                <label for="{{ unit_form.selling_price.id_for_label }}">
+                    {% if en %}Selling price{% else %}Bei ya kuuza{% endif %}
+                </label>
+
+                {{ unit_form.selling_price }}
+
+                {% if unit_form.selling_price.errors %}
+                    <div class="field-error-box">
+                        <div class="field-error-icon">!</div>
+
+                        <div class="field-error-content">
+                            <strong>{% if en %}Check selling price{% else %}Kagua bei ya kuuza{% endif %}</strong>
+
+                            {% for error in unit_form.selling_price.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                {% elif unit_form.selling_price.help_text %}
+
+                    <span class="field-note">
+                        {{ unit_form.selling_price.help_text|sw_text }}
+                    </span>
+
+                {% endif %}
+            </div>
+
+
+            <div class="toggle-stack">
+
+                <!-- DEFAULT UNIT -->
+                <label class="toggle-row">
+                    <span>
+                        <span class="toggle-title">
+                            {% if en %}Default unit{% else %}Kipimo cha kawaida{% endif %}
+                        </span>
+
+                        <small>
+                            {% if en %}Selected first on POS.{% else %}Huchaguliwa kwanza kwenye mauzo.{% endif %}
+                        </small>
+                    </span>
+
+                    {{ unit_form.is_default }}
+                </label>
+
+
+                <!-- ACTIVE UNIT -->
+                <label class="toggle-row">
+                    <span>
+                        <span class="toggle-title">
+                            {% if en %}Active unit{% else %}Kipimo kinachotumika{% endif %}
+                        </span>
+
+                        <small>
+                            {% if en %}Can be used for new sales.{% else %}Inaweza kutumika kwa mauzo mapya.{% endif %}
+                        </small>
+                    </span>
+
+                    {{ unit_form.is_active }}
+                </label>
+
+            </div>
+
+
+            {% if unit_form.is_default.errors or unit_form.is_active.errors %}
+                <div class="field-error-box">
+                    <div class="field-error-icon">!</div>
+
+                    <div class="field-error-content">
+
+                        {% for error in unit_form.is_default.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+
+                        {% for error in unit_form.is_active.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+
+                    </div>
+                </div>
+            {% endif %}
+
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">
+                    {% if en %}Add selling unit{% else %}Ongeza kipimo cha kuuza{% endif %}
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+
+{% if product %}
+
+
+<div class="base-unit-edit-actions"><a class="btn btn-secondary" href="{% url 'base_unit_edit' product.pk %}">{% if en %}Correct base unit{% else %}Sahihisha kipimo cha msingi{% endif %}</a><span class="muted-text">{% if en %}Current:{% else %}Sasa{% endif %} {{ product.get_base_unit_display|sw_text }}</span></div>
+<section class="card section-gap"><div class="card-head"><div><h2>{% if en %}Selling units &amp; prices{% else %}Vipimo na bei za kuuza{% endif %}</h2><p>{% if en %}Correct units even after sales. Historical stock movements remain unchanged.{% else %}Sahihisha vipimo hata baada ya mauzo. Historia ya stoo haitabadilika.{% endif %}</p></div></div>
+<div class="table-wrap"><table class="unit-pricing-table"><thead><tr><th>{% if en %}Name / symbol{% else %}Jina / alama{% endif %}</th><th>{% if en %}Base conversion{% else %}Uwiano wa msingi{% endif %}</th><th>{% if en %}Shop price{% else %}Bei ya dukani{% endif %}</th><th>{% if en %}Status{% else %}Hali{% endif %}</th><th class="align-right">{% if en %}Actions{% else %}Vitendo{% endif %}</th></tr></thead><tbody>{% for u in product.selling_units.all %}<tr><td>{{ u.name }}<small class="cell-sub">{{ u.symbol }}</small></td><td>{{ u.conversion_to_base|guta_qty }} {{ product.base_unit }}</td><td>{{ u.selling_price|guta_money }}</td><td>{% if u.is_active %}<span class="badge completed">{% if en %}Active{% else %}Inatumika{% endif %}</span>{% if u.is_default %}<small class="cell-sub">{% if en %}Default{% else %}Chaguo la awali{% endif %}</small>{% endif %}{% else %}<span class="badge voided">{% if en %}Archived{% else %}Zilizowekwa pembeni{% endif %}</span>{% endif %}</td><td><div class="row-actions"><a class="btn btn-secondary btn-sm" href="{% url 'unit_update' u.pk %}">{% if en %}Edit / correct{% else %}Hariri / sahihisha{% endif %}</a>{% if u.is_active %}<button class="btn btn-danger-soft btn-sm" type="button" data-confirm-url="{% url 'unit_delete' u.pk %}" data-confirm-title="{% if en %}Archive selling unit?{% else %}Ondoa kipimo hiki kwenye mauzo?{% endif %}" data-confirm-text="{% if en %}Past purchases and sales will remain intact.{% else %}Manunuzi na mauzo ya awali yatabaki.{% endif %}" data-confirm-label="Archive">{% if en %}Archive{% else %}Hifadhi kwenye kumbukumbu{% endif %}</button>{% endif %}</div></td></tr>{% empty %}<tr><td colspan="6" class="empty">{% if en %}No selling units yet.{% else %}Bado hakuna vipimo vya kuuza.{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>
+
+
+{% endif %}
+
+{% endblock %}

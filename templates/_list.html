@@ -1,0 +1,19 @@
+{% load shop %}
+<section class="card ko-list-card">
+  <div class="ko-filter-head"><h2>{% t 'Orodha ya oda' 'Order list' %}</h2><span class="muted">{{orders.paginator.count|n}} {% t 'oda' 'orders' %}</span></div>
+  <div class="table-wrap">
+  <table class="ko-order-table">
+    <thead><tr><th>{% t 'Namba ya oda' 'Order number' %}</th><th>{% t 'Mteja' 'Customer' %}</th><th>{% t 'Mhudumu' 'Clerk' %}</th><th>{% t 'Bidhaa' 'Lines' %}</th><th>{% t 'Hali' 'Status' %}</th><th>{% t 'Malipo / risiti' 'Payment / receipt' %}</th><th class="ko-num">{% t 'Jumla' 'Total' %} (TZS)</th><th>{% t 'Vitendo' 'Action' %}</th></tr></thead>
+    <tbody>{% for o in orders %}
+    <tr><td><a class="ko-order-link" href="{% url 'order' o.pk %}">{{o.number}}</a><small>{{o.created|date:'d M Y · H:i'}}</small></td>
+      <td>{% if o.customer %}{{o.customer}}{% else %}{% t 'Mteja wa kawaida' 'Walk-in customer' %}{% endif %}{% if o.phone %}<small>{{o.phone}}</small>{% endif %}</td>
+      <td>{{o.clerk.get_full_name|default:o.clerk.username}}{% if o.verified_by %}<small>{% t 'Kagua' 'Checked' %} · {{o.verified_by.username}}</small>{% endif %}</td>
+      <td>{{o.line_count|n}}</td><td>{% include '_status.html' %}</td>
+      <td>{% if o.sale %}{{o.sale.get_payment_method_display|sw_text}}<small>{{o.sale.receipt_no}}</small>{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td class="ko-num"><strong>{{o.order_value|n}}</strong></td>
+      <td><a class="btn {% if o.status == 'pending' or o.status == 'verified' %}btn-primary{% else %}btn-secondary{% endif %} btn-sm" href="{% url 'order' o.pk %}">{% if o.status == 'pending' %}{% t 'Kagua' 'Verify' %}{% elif o.status == 'verified' %}{% t 'Lipa' 'Pay' %}{% else %}{% t 'Angalia' 'View' %}{% endif %} →</a></td></tr>
+    {% empty %}<tr><td colspan="8" class="ko-empty">{% t 'Hakuna oda zinazolingana.' 'No matching orders.' %}<a class="text-link" href="{% url 'pos' %}">{% t 'Tengeneza oda mpya' 'Create a new order' %}</a></td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  <div class="ko-pagination"><small>{% t 'Inaonyesha' 'Showing' %} {{orders.start_index}}–{{orders.end_index}} / {{orders.paginator.count}}</small><div>{% if orders.has_previous %}<a class="btn btn-secondary btn-sm" href="{% querystring page=orders.previous_page_number %}">← {% t 'Nyuma' 'Previous' %}</a>{% endif %}<span>{{orders.number}} / {{orders.paginator.num_pages}}</span>{% if orders.has_next %}<a class="btn btn-secondary btn-sm" href="{% querystring page=orders.next_page_number %}">{% t 'Mbele' 'Next' %} →</a>{% endif %}</div></div>
+</section>

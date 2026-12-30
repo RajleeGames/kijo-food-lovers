@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% load shop %}
+{% block page_title %}{% t 'Miundo ya SMS' 'Message templates' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% t 'Miundo ya SMS' 'Message templates' %}</h1><p>{% t 'Dhibiti SMS za matawi yote.' 'Manage notifications for all branches.' %}</p></div><a href="{% url 'sms_hub' %}" class="btn btn-secondary">{% t 'Rudi' 'Back' %}</a></div>
+<form method="post" class="sms-settings-form">{% csrf_token %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">
+{% if form.errors %}<div class="alert error">{{form.errors}}</div>{% endif %}
+<section class="card"><div class="card-head"><div><h2>{% t 'Ujumbe wa SMS' 'Message templates' %}</h2><p>{% t 'Tumia majina haya ili mfumo ujaze taarifa za muamala.' 'Use these placeholders to insert transaction details.' %}</p></div></div>
+<div class="form-body">
+<div class="sms-variables"><code>{name}</code><code>{amount}</code><code>{balance}</code><code>{method}</code><code>{receipt}</code><code>{branch}</code><code>{business}</code></div>
+<label>{% t 'Malipo ya mauzo' 'Sale payment' %}{{form.sale_template}}</label><div class="sms-preview" id="preview-sale">{{previews.sale}}</div>
+<label>{% t 'Mkopo / deni jipya' 'New credit / debt' %}{{form.credit_template}}</label><div class="sms-preview" id="preview-credit">{{previews.credit}}</div>
+<label>{% t 'Malipo ya deni' 'Debt repayment' %}{{form.repayment_template}}</label><div class="sms-preview" id="preview-repayment">{{previews.repayment}}</div></div></section>
+<div class="form-actions"><a href="{% url 'sms_hub' %}" class="btn btn-secondary">{% t 'Ghairi' 'Cancel' %}</a><button class="btn btn-primary">{% t 'Hifadhi mipangilio' 'Save settings' %}</button></div></form>
+<section class="card sms-spaced"><div class="card-head"><h2>{% t 'Ujumbe wa kutuma mwenyewe' 'Reusable manual messages' %}</h2><a class="btn btn-primary btn-sm" href="{% url 'sms_template_new' %}">{% t 'Ongeza' 'Add template' %}</a></div><div class="table-wrap"><table><thead><tr><th>{% t 'Jina' 'Name' %}</th><th>{% t 'Ujumbe' 'Message' %}</th><th>{% t 'Hali' 'Status' %}</th><th></th></tr></thead><tbody>{% for item in templates %}<tr><td>{{item.title}}</td><td>{{item.body|truncatechars:90}}</td><td>{% if item.active %}{% t 'Inatumika' 'Active' %}{% else %}{% t 'Haipatikani' 'Inactive' %}{% endif %}</td><td><a class="btn btn-secondary btn-sm" href="{% url 'sms_template_edit' item.pk %}">{% t 'Badili' 'Edit' %}</a></td></tr>{% empty %}<tr><td colspan="4" class="empty">{% t 'Hakuna ujumbe uliohifadhiwa.' 'No saved templates.' %}</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+{% block scripts %}<script>
+document.addEventListener('DOMContentLoaded',()=>{const values={name:'Mteja',amount:'25,000',balance:'10,000',method:'taslimu',receipt:'CS-000001',branch:'{{active_branch.name|escapejs}}',business:'KIJO FOOD LOVERS'};['sale','credit','repayment'].forEach(k=>{const input=document.getElementById('id_'+k+'_template'),out=document.getElementById('preview-'+k);input?.addEventListener('input',()=>{out.textContent=input.value.replace(/\{([a-z_]+)\}/g,(m,key)=>values[key]??m);});});});
+</script>{% endblock %}

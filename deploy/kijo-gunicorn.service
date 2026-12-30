@@ -1,0 +1,22 @@
+[Unit]
+Description=KIJO FOOD LOVERS Gunicorn
+After=network.target
+
+[Service]
+Type=simple
+User=kijo
+Group=www-data
+SupplementaryGroups=kijo
+WorkingDirectory=/var/www/kijo-food-lovers
+EnvironmentFile=/etc/kijo-food-lovers/kijo.env
+RuntimeDirectory=kijo-food-lovers
+RuntimeDirectoryMode=0750
+UMask=0027
+ExecStart=/var/www/kijo-food-lovers/.venv/bin/gunicorn --workers 2 --threads 2 --timeout 90 --bind unix:/run/kijo-food-lovers/gunicorn.sock --umask 7 --access-logfile - --error-logfile - config.wsgi:application
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}{% load mfp %}
+{% block page_title %}{{ stocktake.reference }}{% endblock %}
+{% block content %}
+<p class="muted-text">{% if en %}Count physical shop stock only.{% else %}Hesabu bidhaa zilizopo dukani pekee.{% endif %}</p>
+<div class="page-head stocktake-head">
+  <div><h1>{{ stocktake.reference }}</h1><p>{{ stocktake.count_date|date:'d M Y' }} · {{ stocktake.get_status_display|sw_text }} {% if en %}· Started by{% else %}· Aliyeanza{% endif %} {{ stocktake.created_by.get_full_name|default:stocktake.created_by.username }}</p></div>
+  <div class="head-actions"><a class="btn btn-secondary" href="{% url 'stocktake_count_print' stocktake.pk %}" target="_blank" rel="noopener">{% if en %}Print A4{% else %}Chapisha A4{% endif %}</a><a class="btn btn-secondary" href="{% url 'stocktakes' %}">{% if en %}All stocktakes{% else %}Hesabu zote za stoo{% endif %}</a>{% if stocktake.status == 'posted' %}<a class="btn btn-secondary" href="{% url 'stock' %}">{% if en %}Current stock{% else %}Stoo ya sasa{% endif %}</a>{% endif %}</div>
+</div>
+
+<div class="stocktake-summary-strip">
+  <div><span>{% if en %}Products{% else %}Bidhaa{% endif %}</span><strong>{{ lines|length }}</strong></div>
+  <div><span>{% if en %}Counted{% else %}Zilizohesabiwa{% endif %}</span><strong>{{ counted_lines }}</strong></div>
+  <div><span>{% if en %}Variance lines{% else %}Mistari yenye tofauti{% endif %}</span><strong>{{ variance_lines }}</strong></div>
+  <div><span>{% if en %}Status{% else %}Hali{% endif %}</span><strong>{{ stocktake.get_status_display|sw_text }}</strong></div>
+</div>
+
+{% if stocktake.status == 'draft' %}
+<form method="post" id="stocktakeForm" class="stocktake-form">
+  {% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+  <section class="card section-gap">
+    <div class="card-head stocktake-table-head"><div><h2>{% if en %}Physical count{% else %}Hesabu halisi{% endif %}</h2><p>{% if en %}Count in the easiest unit. KIJO FOOD LOVERS converts it back to base stock automatically.{% else %}Hesabu kwa kipimo rahisi. Mfumo utatumia uwiano kupata kiasi cha msingi.{% endif %}</p></div><button class="btn btn-secondary btn-sm" id="fillSystemCounts" type="button">{% if en %}Set all to system{% else %}Tumia kiasi cha mfumo kwa zote{% endif %}</button></div>
+    <div class="stocktake-note-row"><label>{% if en %}Stocktake notes{% else %}Maelezo ya hesabu{% endif %}<input class="form-control" name="notes" maxlength="240" value="{{ stocktake.notes }}" placeholder="{% if en %}Optional note for this count{% else %}Maelezo ya hiari ya hesabu{% endif %}"></label></div>
+    <div class="table-wrap stocktake-table-wrap"><table class="stocktake-table"><thead><tr><th>{% if en %}Product{% else %}Bidhaa{% endif %}</th><th>{% if en %}System stock{% else %}Stoo ya mfumo{% endif %}</th><th>{% if en %}Count unit{% else %}Kipimo cha kuhesabia{% endif %}</th><th>{% if en %}Physical count{% else %}Hesabu halisi{% endif %}</th><th>{% if en %}Difference{% else %}Tofauti{% endif %}</th></tr></thead><tbody>
+      {% for line in lines %}
+      <tr data-stocktake-row data-system="{{ line.system_qty_base }}" data-base-unit="{{ line.product.base_unit }}">
+        <td><span class="table-primary">{{ line.product.name }}</span><span class="cell-sub">{{ line.product.category.name }}</span></td>
+        <td><strong>{{ line.system_qty_base|qty }} {{ line.product.base_unit }}</strong></td>
+        <td>
+          <select class="form-control stocktake-unit-select" name="unit_{{ line.id }}">
+            {% for option in line.unit_options %}<option value="{{ option.value }}" data-conversion="{{ option.conversion }}" {% if option.value == line.selected_unit_value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}
+          </select>
+        </td>
+        <td><input class="form-control stocktake-count-input" type="number" step="any" min="0" inputmode="decimal" name="counted_{{ line.id }}" value="{% if line.counted_input_qty != None %}{{ line.counted_input_qty }}{% endif %}" placeholder="{% if en %}Count{% else %}Hesabu{% endif %}"></td>
+        <td><span class="stocktake-diff {% if line.difference_base < 0 %}negative{% elif line.difference_base > 0 %}positive{% endif %}" data-stocktake-diff>{% if line.counted_qty_base != None %}{{ line.difference_base|qty }} {{ line.product.base_unit }}{% else %}—{% endif %}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody></table></div>
+  </section>
+
+  <div class="stocktake-actions section-gap">
+    <button class="btn btn-secondary" type="submit" name="action" value="save">{% if en %}Save draft{% else %}Hifadhi rasimu{% endif %}</button>
+    <button class="btn btn-secondary" type="submit" name="action" value="refresh">{% if en %}Refresh system quantities{% else %}Sasisha kiasi cha mfumo{% endif %}</button>
+    <button class="btn btn-danger-soft" type="submit" name="action" value="cancel">{% if en %}Cancel stocktake{% else %}Ghairi hesabu{% endif %}</button>
+    <button class="btn btn-primary" type="submit" name="action" value="post">{% if en %}Post stocktake{% else %}Thibitisha hesabu{% endif %}</button>
+  </div>
+  <p class="stocktake-post-note">{% if en %}Posting creates audited stock adjustments. If sales changed stock while you were counting, the system will stop and ask you to refresh first.{% else %}Uthibitisho utarekodi marekebisho. Stoo ikibadilika wakati wa kuhesabu, sasisha kwanza.{% endif %}</p>
+</form>
+{% else %}
+<section class="card section-gap">
+  <div class="card-head"><div><h2>{% if stocktake.status == 'posted' %}{% if en %}Posted count{% else %}Hesabu iliyothibitishwa{% endif %}{% else %}{% if en %}Cancelled stocktake{% else %}Hesabu iliyoghairiwa{% endif %}{% endif %}</h2><p>{% if stocktake.posted_at %}{% if en %}Posted{% else %}Imethibitishwa{% endif %} {{ stocktake.posted_at|date:'d M Y, H:i' }} {% if en %}by{% else %}na{% endif %} {{ stocktake.posted_by.get_full_name|default:stocktake.posted_by.username }}{% else %}{% if en %}No stock changes were posted.{% else %}Stoo haijabadilishwa.{% endif %}{% endif %}</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>{% if en %}Product{% else %}Bidhaa{% endif %}</th><th>{% if en %}System stock{% else %}Stoo ya mfumo{% endif %}</th><th>{% if en %}Physical count{% else %}Hesabu halisi{% endif %}</th><th>{% if en %}Count unit{% else %}Kipimo cha kuhesabia{% endif %}</th><th>{% if en %}Difference{% else %}Tofauti{% endif %}</th><th>{% if en %}Adjustment{% else %}Marekebisho{% endif %}</th></tr></thead><tbody>
+    {% for line in lines %}<tr><td><span class="table-primary">{{ line.product.name }}</span></td><td>{{ line.system_qty_base|qty }} {{ line.product.base_unit }}</td><td>{% if line.counted_qty_base != None %}{{ line.counted_qty_base|qty }} {{ line.product.base_unit }}{% else %}—{% endif %}</td><td>{% if line.counted_input_qty != None %}{{ line.counted_input_qty|qty }} {{ line.count_unit_symbol }}{% else %}—{% endif %}</td><td><span class="stocktake-diff {% if line.difference_base < 0 %}negative{% elif line.difference_base > 0 %}positive{% endif %}">{{ line.difference_base|qty }} {{ line.product.base_unit }}</span></td><td>{% if line.adjustment %}{{ line.adjustment.get_adjustment_type_display|sw_text }} · {{ line.adjustment.quantity_base|qty }}{% else %}{% if en %}No change{% else %}Hakuna mabadiliko{% endif %}{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endif %}
+{% endblock %}

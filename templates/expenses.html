@@ -1,0 +1,42 @@
+{% extends 'base.html' %}{% load guta_numbers %}
+{% block page_title %}{% if en %}Expenses{% else %}Matumizi{% endif %}{% endblock %}
+{% block content %}
+<div class="expense-page">
+<div class="page-head"><div><h1>{% if en %}Expenses{% else %}Matumizi{% endif %}</h1><p>{% if en %}Manage shop operating expenses.{% else %}Simamia matumizi ya duka.{% endif %}</p></div><div class="head-actions"></div></div>
+
+<div class="expense-summary">
+  <div class="card expense-stat"><span>{% if en %}Today{% else %}Leo{% endif %}</span><strong>{{ today_total|guta_money }} <small>TZS</small></strong></div>
+  <div class="card expense-stat"><span>{% if en %}This month{% else %}Mwezi huu{% endif %}</span><strong>{{ month_total|guta_money }} <small>TZS</small></strong></div>
+  <div class="card expense-stat"><span>{% if en %}Filtered total{% else %}Jumla iliyochujwa{% endif %}</span><strong>{{ filtered_total|guta_money }} <small>TZS</small></strong><small>{{ page_obj.paginator.count }} {% if en %}records{% else %}kumbukumbu{% endif %}</small></div>
+</div>
+<details class="card expense-add section-gap" {% if form.errors %}open{% endif %}>
+  <summary><span><strong>{% if en %}Add expense{% else %}Ongeza matumizi{% endif %}</strong><small>{% if en %}Record a new shop expense{% else %}Rekodi matumizi mapya ya duka{% endif %}</small></span><span class="btn btn-primary expense-expand">{% if en %}+ Add expense{% else %}+ Ongeza matumizi{% endif %}</span></summary>
+  <form method="post" action="{% url 'expenses' %}" class="form-body expense-panel">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+    {{ form.non_field_errors }}
+    <div class="expense-fields">
+      <label>{% if en %}Category{% else %}Kundi{% endif %}{{ form.category }}{{ form.category.errors }}</label>
+      <label>{% if en %}Description{% else %}Maelezo{% endif %}{{ form.description }}{{ form.description.errors }}</label>
+      <label>{% if en %}Amount (TZS){% else %}Kiasi (TZS){% endif %}{{ form.amount }}{{ form.amount.errors }}</label>
+      <label>{% if en %}Date{% else %}Tarehe{% endif %}{{ form.expense_date }}{{ form.expense_date.errors }}</label>
+    </div><div class="form-actions"><button class="btn btn-primary" type="submit">{% if en %}Save expense{% else %}Hifadhi matumizi{% endif %}</button></div>
+  </form>
+</details>
+<section class="card section-gap expense-history">
+  <div class="card-head"><div><h2>{% if en %}Expense history{% else %}Historia ya matumizi{% endif %}</h2><p>{% if en %}Search and filter all recorded shop expenses.{% else %}Tafuta na uchuje matumizi ya duka.{% endif %}</p></div></div>
+  <div class="expense-panel expense-filter-panel">
+    <div class="expense-quick"><a class="btn btn-ghost btn-sm{% if quick == 'today' %} is-active{% endif %}" href="{% url 'expenses' %}?start={{ today }}&amp;end={{ today }}">{% if en %}Today{% else %}Leo{% endif %}</a><a class="btn btn-ghost btn-sm{% if quick == 'month' %} is-active{% endif %}" href="{% url 'expenses' %}?start={{ month_start }}&amp;end={{ today }}">{% if en %}This month{% else %}Mwezi huu{% endif %}</a><a class="btn btn-ghost btn-sm{% if quick == 'all' %} is-active{% endif %}" href="{% url 'expenses' %}">{% if en %}All time{% else %}Muda wote{% endif %}</a></div>
+    <form method="get" class="expense-filters">
+      <label>{% if en %}Search{% else %}Tafuta{% endif %}<input class="form-control" type="search" name="q" value="{{ q }}" placeholder="{% if en %}Description or user{% else %}Maelezo au mtumiaji{% endif %}"></label>
+      <label>{% if en %}Category{% else %}Kundi{% endif %}<select class="form-control" name="category" data-native-select="1"><option value="">{% if en %}All categories{% else %}Makundi yote{% endif %}</option>{% for key,name in categories %}<option value="{{ key }}" {% if category == key %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+      <label>{% if en %}From{% else %}Kuanzia{% endif %}<input class="form-control" type="date" name="start" value="{{ start }}"></label>
+      <label>{% if en %}To{% else %}Hadi{% endif %}<input class="form-control" type="date" name="end" value="{{ end }}"></label>
+      <div class="expense-filter-actions"><button class="btn btn-primary" type="submit">{% if en %}Filter{% else %}Chuja{% endif %}</button><a class="btn btn-ghost" href="{% url 'expenses' %}">{% if en %}Reset{% else %}Anza upya{% endif %}</a></div>
+    </form>
+  </div>
+  <div class="expense-result-strip"><span>{{ period_label|sw_text }} · {{ page_obj.paginator.count }} {% if en %}matching records{% else %}taarifa zilizopatikana{% endif %}</span><strong>{% if en %}Total:{% else %}Jumla{% endif %} {{ filtered_total|guta_money }} TZS</strong></div>
+<div class="table-wrap"><table class="expense-table"><thead><tr><th>{% if en %}Date{% else %}Tarehe{% endif %}</th><th>{% if en %}Category{% else %}Kundi{% endif %}</th><th>{% if en %}Description{% else %}Maelezo{% endif %}</th><th class="align-right">{% if en %}Amount (TZS){% else %}Kiasi (TZS){% endif %}</th><th>{% if en %}Recorded by{% else %}Aliyeandika{% endif %}</th><th class="align-right">{% if en %}Actions{% else %}Vitendo{% endif %}</th></tr></thead><tbody>
+  {% for e in expenses %}<tr><td class="expense-nowrap">{{ e.expense_date|date:'d M Y' }}</td><td>{{ e.get_category_display|sw_text }}</td><td class="table-primary">{{ e.description }}</td><td class="align-right expense-amount">{{ e.amount|guta_money }}</td><td>{{ e.created_by.username }}</td><td><div class="row-actions"><a class="btn btn-secondary btn-sm" href="{% url 'expense_edit' e.id %}">{% if en %}Edit{% else %}Hariri{% endif %}</a><button class="btn btn-danger-soft btn-sm" type="button" data-confirm-url="{% url 'expense_delete' e.id %}" data-confirm-title="{% if en %}Delete expense?{% else %}Futa matumizi?{% endif %}" data-confirm-text="{% if en %}This removes the expense from profit reports. Only delete incorrect records.{% else %}Matumizi haya yataondolewa kwenye ripoti za faida. Futa taarifa zenye makosa tu.{% endif %}" data-confirm-label="Delete expense">{% if en %}Delete{% else %}Futa{% endif %}</button></div></td></tr>
+  {% empty %}<tr><td colspan="6" class="empty">{% if en %}No expenses match these filters.{% else %}Hakuna matumizi yanayolingana.{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="expense-pagination"><small>{% if en %}Showing{% else %}Inaonyesha{% endif %} {{ page_obj.start_index }}–{{ page_obj.end_index }} {% if en %}of{% else %}kati ya{% endif %} {{ page_obj.paginator.count }}</small><div class="head-actions">{% if page_obj.has_previous %}<a class="btn btn-secondary btn-sm" href="?{{ query }}&amp;page={{ page_obj.previous_page_number }}">{% if en %}Previous{% else %}Iliyopita{% endif %}</a>{% endif %}<small>{% if en %}Page{% else %}Ukurasa{% endif %} {{ page_obj.number }} {% if en %}of{% else %}kati ya{% endif %} {{ page_obj.paginator.num_pages }}</small>{% if page_obj.has_next %}<a class="btn btn-secondary btn-sm" href="?{{ query }}&amp;page={{ page_obj.next_page_number }}">{% if en %}Next{% else %}Endelea{% endif %}</a>{% endif %}</div></div>
+</section></div>
+{% endblock %}

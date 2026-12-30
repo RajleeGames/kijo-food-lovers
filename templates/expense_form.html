@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block page_title %}{% if en %}Edit Expense{% else %}Hariri matumizi{% endif %}{% endblock %}
+{% block content %}
+<div class="expense-page"><div class="page-head"><div><h1>{% if en %}Edit expense{% else %}Hariri matumizi{% endif %}</h1><p>{% if en %}Correct the existing record.{% else %}Sahihisha taarifa iliyopo.{% endif %}</p></div><a class="btn btn-secondary" href="{% url 'expenses' %}">{% if en %}Back to expenses{% else %}Rudi kwenye matumizi{% endif %}</a></div>
+<section class="card expense-edit"><form method="post" class="form-body expense-panel">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}{{ form.non_field_errors }}
+<div class="expense-fields"><label>{% if en %}Category{% else %}Kundi{% endif %}{{ form.category }}{{ form.category.errors }}</label><label>{% if en %}Description{% else %}Maelezo{% endif %}{{ form.description }}{{ form.description.errors }}</label><label>{% if en %}Amount (TZS){% else %}Kiasi (TZS){% endif %}{{ form.amount }}{{ form.amount.errors }}</label><label>{% if en %}Date{% else %}Tarehe{% endif %}{{ form.expense_date }}{{ form.expense_date.errors }}</label></div>
+<div class="form-actions"><a class="btn btn-secondary" href="{% url 'expenses' %}">{% if en %}Cancel{% else %}Ghairi{% endif %}</a><button class="btn btn-primary" type="submit">{% if en %}Save changes{% else %}Hifadhi mabadiliko{% endif %}</button></div></form></section></div>
+{% endblock %}

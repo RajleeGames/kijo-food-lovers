@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% load shop %}
+{% block page_title %}{% t 'Printer' 'Receipt printer' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% t 'Printer ya risiti' 'Receipt printer' %}</h1><p>{% t 'Tumia QZ Tray kuchapisha oda na risiti moja kwa moja.' 'Use QZ Tray to print orders and receipts directly.' %}</p></div><div class="head-actions"><a class="btn btn-secondary" href="{% url 'orders' %}">{% t 'Rudi kwenye oda' 'Back to orders' %}</a></div></div>
+<div class="ko-printer-grid">
+  <section class="card ko-printer-card">
+    <div class="ko-filter-head"><h2>{% t 'Chagua printer' 'Choose printer' %}</h2></div>
+    <div class="ko-printer-body">
+      <div class="ko-printer-saved"><span>{% t 'Printer iliyohifadhiwa' 'Saved printer' %}</span><strong id="kijo-saved-printer"></strong></div>
+      <p class="muted">{% t 'Fungua QZ Tray kwenye kompyuta hii, kisha tafuta printer.' 'Open QZ Tray on this computer, then find printers.' %}</p>
+      <button type="button" id="kijo-printer-search" class="btn btn-primary">{% t 'Tafuta printer' 'Find printers' %}</button>
+      <label>{% t 'Printer ya kuchapisha risiti' 'Receipt printer' %}<select data-native-select id="kijo-printer-list" class="form-control" disabled><option value="">{% t 'Chagua printer' 'Choose printer' %}</option></select></label>
+      <div class="ko-printer-actions"><button type="button" class="btn btn-primary" id="kijo-printer-save" disabled>{% t 'Hifadhi printer' 'Save printer' %}</button><button type="button" class="btn btn-secondary" id="kijo-printer-test" data-payload="{{ test_payload }}" disabled>{% t 'Chapisha jaribio' 'Test print' %}</button></div>
+      <p id="kijo-print-status" class="ko-print-status" role="status" aria-live="polite" hidden></p>
+      <small class="muted">{% t 'Printer itahifadhiwa kwenye browser ya kompyuta hii.' 'The printer selection is saved in this computer’s browser.' %}</small>
+    </div>
+  </section>
+  <section class="card ko-printer-card">
+    <div class="ko-filter-head"><h2>QZ Tray</h2></div>
+    <div class="ko-printer-body">
+      <div class="ko-printer-saved"><div><strong>digital-certificate.txt</strong><small>qz/digital-certificate.txt</small></div><span class="ko-pill {% if certificate_present %}paid{% else %}pending{% endif %}">{% if certificate_present %}{% t 'Ipo' 'Present' %}{% else %}{% t 'Haipo' 'Missing' %}{% endif %}</span></div>
+      <div class="ko-printer-saved"><div><strong>private-key.pem</strong><small>qz/private-key.pem</small></div><span class="ko-pill {% if key_present %}paid{% else %}pending{% endif %}">{% if key_present %}{% t 'Ipo' 'Present' %}{% else %}{% t 'Haipo' 'Missing' %}{% endif %}</span></div>
+      <p class="muted">{% t 'Weka faili zako za QZ Tray kwenye folder la qz. Private key iwe kwenye server tu.' 'Place your QZ Tray files in the qz folder. Keep the private key on the server only.' %}</p>
+      <p class="muted">{% t 'Faili kuwepo hakumaanishi certificate inatumika. Fanya jaribio la printer.' 'File presence does not confirm certificate trust. Run a printer test.' %}</p>
+      <a href="https://qz.io/download/" class="text-link" target="_blank" rel="noopener noreferrer">{% t 'Pakua QZ Tray' 'Download QZ Tray' %} ↗</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}{% include '_qz_client.html' %}{% endblock %}

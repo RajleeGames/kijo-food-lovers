@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% load mfp %}
+{% block page_title %}{% if en %}Stocktake{% else %}Hesabu ya stoo{% endif %}{% endblock %}
+{% block content %}
+<p class="muted-text">{% if en %}Count physical shop stock only.{% else %}Hesabu bidhaa zilizopo dukani pekee.{% endif %}</p>
+<div class="page-head"><div><h1>{% if en %}Stocktake{% else %}Hesabu ya stoo{% endif %}</h1><p>{% if en %}Compare physical stock with KIJO FOOD LOVERS and post only the real differences.{% else %}Linganisha stoo halisi na mfumo kisha thibitisha tofauti halisi pekee.{% endif %}</p></div></div>
+<div class="content-grid one-two stocktake-create-grid">
+  <section class="card stocktake-new-card">
+    <div class="card-head"><div><h2>{% if en %}New stocktake{% else %}Hesabu mpya{% endif %}</h2><p>{% if en %}Create a frozen system snapshot before counting.{% else %}Hifadhi hali ya stoo kabla ya kuhesabu.{% endif %}</p></div></div>
+    <form method="post" class="form-body">
+      {% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+      <label>{% if en %}Count date{% else %}Tarehe ya hesabu{% endif %}<input class="form-control" type="date" name="count_date" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required></label>
+      <label>{% if en %}Notes{% else %}Maelezo{% endif %}<textarea class="form-control" name="notes" rows="3" maxlength="240" placeholder="{% if en %}Example: Full freezer count{% else %}Mfano wa hesabu ya stoo yote{% endif %}"></textarea></label>
+      <button class="btn btn-primary btn-block" type="submit">{% if en %}Start stocktake{% else %}Anza hesabu ya stoo{% endif %}</button>
+    </form>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>{% if en %}Stocktake history{% else %}Historia ya hesabu{% endif %}</h2><p>{% if en %}Drafts can be resumed. Posted counts remain as audit history.{% else %}Unaweza kuendelea na rasimu. Hesabu zilizothibitishwa hubaki kwa ukaguzi.{% endif %}</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>{% if en %}Reference{% else %}Kumbukumbu{% endif %}</th><th>{% if en %}Date{% else %}Tarehe{% endif %}</th><th>{% if en %}Status{% else %}Hali{% endif %}</th><th>{% if en %}Products{% else %}Bidhaa{% endif %}</th><th>{% if en %}Variance lines{% else %}Mistari yenye tofauti{% endif %}</th><th>{% if en %}Created by{% else %}Aliyeunda{% endif %}</th><th></th></tr></thead><tbody>
+      {% for st in stocktakes %}<tr><td><a class="table-link" href="{% url 'stocktake_detail' st.id %}">{{ st.reference }}</a></td><td>{{ st.count_date|date:'d M Y' }}</td><td><span class="badge {% if st.status == 'posted' %}completed{% elif st.status == 'cancelled' %}voided{% else %}low{% endif %}">{{ st.get_status_display|sw_text }}</span></td><td>{{ st.lines.count }}</td><td>{{ st.total_variance_lines }}</td><td>{{ st.created_by.get_full_name|default:st.created_by.username }}</td><td class="align-right"><a class="btn btn-secondary btn-sm" href="{% url 'stocktake_detail' st.id %}">{% if st.status == 'draft' %}{% if en %}Continue{% else %}Endelea{% endif %}{% else %}{% if en %}View{% else %}Angalia{% endif %}{% endif %}</a></td></tr>
+      {% empty %}<tr><td colspan="7" class="empty">{% if en %}No stocktakes yet.{% else %}Bado hakuna hesabu.{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+{% endblock %}

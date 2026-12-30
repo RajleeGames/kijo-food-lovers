@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% load shop mfp %}
+{% block page_title %}{{sale.receipt_no}}{% endblock %}
+{% block content %}
+<div class="page-head no-print">
+  <div><h1>{{sale.receipt_no}}</h1><p>{{sale.sold_at|date:'d M Y · H:i'}} · {{sale.cashier.get_full_name|default:sale.cashier.username}}</p></div>
+  <div class="head-actions">
+    {% if sale.customer and branch_manager %}<a class="btn btn-secondary" href="{% url 'customer_detail' sale.customer.id %}">{% t 'Akaunti ya mteja' 'Customer account' %}</a>{% endif %}
+    <a class="btn btn-secondary" href="{% url 'printer_setup' %}">{% t 'Printer' 'Printer' %}</a>
+    <button class="btn btn-primary" type="button" id="qzPrintBtn" data-kijo-print>{% t 'Chapisha risiti' 'Print receipt' %}</button>
+    <a class="btn btn-secondary" href="{% url 'sales' %}">{% t 'Rudi' 'Back' %}</a>
+  </div>
+</div>
+{% if sale.payment_method == 'debt' and sale.customer %}
+<div class="credit-sale-banner no-print"><div><span>{% t 'Mauzo ya mkopo' 'Credit sale' %}</span><strong>{{sale.customer.name}}</strong></div><div><small>{% t 'Deni lililobaki' 'Current customer balance' %}</small><strong>{{sale.customer.current_balance|money}} TZS</strong></div></div>
+{% endif %}
+{% if sale.status == 'voided' %}<div class="alert error">{% t 'Mauzo yamefutwa' 'Sale voided' %} · {{sale.voided_by.username}} · {{sale.voided_at|date:'d M Y H:i'}} · {{sale.void_reason}}</div>{% endif %}
+{% if sms_log %}<div class="sms-receipt-note no-print">SMS: <span class="sms-status sms-{{sms_log.status}}">{{sms_log.get_status_display|sw_text}}</span>{% if branch_manager %} <a class="text-link" href="{% url 'sms_history' %}?q={{sale.receipt_no|urlencode}}">{% t 'Historia' 'History' %}</a>{% endif %}</div>{% endif %}
+<section class="card ko-receipt-preview">
+  <pre id="receiptContent" class="ko-ticket-preview">{{receipt.text}}</pre>
+  <p id="kijo-print-status" class="ko-print-status" role="status" aria-live="polite" hidden></p>
+</section>
+{% if sale.status == 'completed' and branch_manager %}
+<section class="card danger-zone no-print"><div><h2>{% t 'Futa mauzo' 'Void sale' %}</h2><p>{% t 'Bidhaa zitarudi kwenye stoo na deni la mauzo haya litaondolewa.' 'Items will return to stock and the debt from this sale will be removed.' %}</p></div>
+  <form method="post" action="{% url 'sale_void' sale.id %}" class="inline-search" onsubmit="return confirm('{% t 'Una uhakika wa kufuta mauzo?' 'Void this sale and restore stock?' %}')">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+    <input class="form-control" name="reason" placeholder="{% t 'Sababu ya kufuta' 'Reason for void' %}" required>
+    <button class="btn btn-danger">{% t 'Futa mauzo' 'Void sale' %}</button></form>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% include '_qz_client.html' %}{% endblock %}

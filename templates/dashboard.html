@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load mfp shop %}
+{% block page_title %}{% if en %}Dashboard{% else %}Muhtasari{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-head dashboard-head">
+  <div>
+    <h1>{% if en %}Business overview{% else %}Muhtasari wa biashara{% endif %}</h1>
+    <p>{% if en %}Shop sales, profit, expenses, stock and activity for the selected period.{% else %}Mauzo, faida, matumizi na stoo kwa kipindi ulichochagua.{% endif %}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-secondary" href="{% url 'purchases' %}">{% if en %}Purchases{% else %}Manunuzi{% endif %}</a>
+    <a class="btn btn-primary" href="{% url 'pos' %}">{% if en %}New order{% else %}Oda mpya{% endif %}</a>
+  </div>
+</div>
+
+<section class="dashboard-filter-bar" aria-label="{% if en %}Dashboard date filter{% else %}Chuja tarehe{% endif %}">
+  <div class="dashboard-filter-summary">
+    <span>{% if en %}Viewing{% else %}Unaangalia{% endif %}</span>
+    <strong>{{ period_label|sw_text }}</strong>
+    <small>{{ period_subtitle|sw_text }}</small>
+  </div>
+
+  <div class="dashboard-filter-quick" aria-label="{% if en %}Quick date ranges{% else %}Chagua kipindi{% endif %}">
+    <a
+      href="?start={{ today_iso }}&amp;end={{ today_iso }}"
+      class="dashboard-filter-chip {% if is_today_filter %}active{% endif %}"
+    >{% if en %}Today{% else %}Leo{% endif %}</a>
+
+    <a
+      href="?start={{ last_7_start }}&amp;end={{ today_iso }}"
+      class="dashboard-filter-chip {% if is_last_7_filter %}active{% endif %}"
+    >{% if en %}Last 7 days{% else %}Siku 7 zilizopita{% endif %}</a>
+
+    <a
+      href="?start={{ month_start }}&amp;end={{ today_iso }}"
+      class="dashboard-filter-chip {% if is_month_filter %}active{% endif %}"
+    >{% if en %}This month{% else %}Mwezi huu{% endif %}</a>
+  </div>
+
+  <form method="get" class="dashboard-filter-form">
+    <label class="dashboard-date-field">
+      <span>{% if en %}From{% else %}Kuanzia{% endif %}</span>
+      <input type="date" name="start" value="{{ filter_start }}" max="{{ today_iso }}">
+    </label>
+
+    <span class="dashboard-date-separator" aria-hidden="true">→</span>
+
+    <label class="dashboard-date-field">
+      <span>{% if en %}To{% else %}Hadi{% endif %}</span>
+      <input type="date" name="end" value="{{ filter_end }}" max="{{ today_iso }}">
+    </label>
+
+    <button class="btn btn-primary dashboard-filter-apply" type="submit">
+      {% if en %}Apply{% else %}Tumia{% endif %}
+    </button>
+  </form>
+</section>
+
+<div class="ko-dashboard-orders">
+  <a class="card ko-dashboard-stat pending" href="{% url 'orders' %}?status=pending"><span class="ko-pill pending"><span class="ko-dot"></span>{% t 'Za kukagua' 'Awaiting verification' %}</span><strong>{{order_flow.pending.count}}</strong><small>TZS {{order_flow.pending.total|n}}</small></a>
+  <a class="card ko-dashboard-stat verified" href="{% url 'orders' %}?status=verified"><span class="ko-pill verified"><span class="ko-dot"></span>{% t 'Za kulipwa' 'Awaiting payment' %}</span><strong>{{order_flow.verified.count}}</strong><small>TZS {{order_flow.verified.total|n}}</small></a>
+  <a class="card ko-dashboard-stat" href="{% url 'orders' %}"><span>{% t 'Jumla ya oda ambazo hazijalipwa' 'Current open order value' %}</span><strong>{{order_flow.total|n}} <small>TZS</small></strong><small>{% t 'Angalia oda zote' 'View all orders' %} →</small></a>
+</div>
+<div class="dashboard-kpi-grid">
+  <article class="dashboard-kpi">
+    <div class="dashboard-kpi-top"><span>{% if is_today_filter %}{% if en %}Sales today{% else %}Mauzo ya leo{% endif %}{% else %}{% if en %}Sales{% else %}Mauzo{% endif %}{% endif %}</span><span class="kpi-mini">{{ today_sales }} {% if en %}sales{% else %}mauzo{% endif %}</span></div>
+    <div class="dashboard-kpi-value">{{ revenue|money }} <small>TZS</small></div>
+    <div class="dashboard-kpi-foot">{{ revenue_compare|sw_text }}</div>
+  </article>
+
+  <article class="dashboard-kpi">
+    <div class="dashboard-kpi-top"><span>{% if en %}Gross profit{% else %}Faida ghafi{% endif %}</span><span class="kpi-mini">{{ margin_pct|floatformat:1 }}{% if en %}% margin{% else %}% ya faida{% endif %}</span></div>
+    <div class="dashboard-kpi-value">{{ gross_profit|money }} <small>TZS</small></div>
+    <div class="dashboard-kpi-foot">{{ profit_compare|sw_text }}</div>
+  </article>
+
+  <article class="dashboard-kpi">
+    <div class="dashboard-kpi-top"><span>{% if is_today_filter %}{% if en %}Net today{% else %}Faida halisi leo{% endif %}{% else %}{% if en %}Net profit{% else %}Faida halisi{% endif %}{% endif %}</span><span class="kpi-mini">{% if en %}After expenses{% else %}Baada ya matumizi{% endif %}</span></div>
+    <div class="dashboard-kpi-value">{{ net_today|money }} <small>TZS</small></div>
+    <div class="dashboard-kpi-foot">{% if en %}Expenses{% else %}Matumizi{% endif %} {{ expenses_today|money }} TZS</div>
+  </article>
+
+  <article class="dashboard-kpi dashboard-debt-kpi">
+    <div class="dashboard-kpi-top"><span>{% if en %}Outstanding debt{% else %}Deni lililobaki{% endif %}</span><span class="kpi-mini">{{ debtor_count }} {% if en %}debtors{% else %}wadaiwa{% endif %}</span></div>
+    <div class="dashboard-kpi-value">{{ outstanding_debt|money }} <small>TZS</small></div>
+    <div class="dashboard-kpi-foot"><a href="{% url 'debts' %}" class="text-link">{% if en %}Current customer balances{% else %}Salio la kila mteja{% endif %}</a></div>
+  </article>
+
+  <article class="dashboard-kpi">
+    <div class="dashboard-kpi-top"><span>{% if en %}Average sale{% else %}Wastani wa mauzo{% endif %}</span><span class="kpi-mini">{% if en %}Per receipt{% else %}Kwa risiti{% endif %}</span></div>
+    <div class="dashboard-kpi-value">{{ average_sale|money }} <small>TZS</small></div>
+    <div class="dashboard-kpi-foot">{{ voided_today }} {% if en %}voided in period{% else %}zimebatilishwa kipindi hiki{% endif %}</div>
+  </article>
+
+  <article class="dashboard-kpi">
+    <div class="dashboard-kpi-top"><span>{% if en %}Stock value{% else %}Thamani ya stoo{% endif %}</span><span class="kpi-mini">{{ active_products }} {% if en %}products{% else %}bidhaa{% endif %}</span></div>
+    <div class="dashboard-kpi-value">{{ stock_value|money }} <small>TZS</small></div>
+    <div class="dashboard-kpi-foot">{{ low_stock_count }} {% if en %}low ·{% else %}chache ·{% endif %} {{ out_of_stock_count }} {% if en %}out of stock{% else %}imeisha{% endif %}</div>
+  </article>
+</div>
+
+<div class="dashboard-strip">
+  <div><span>{% if is_today_filter %}{% if en %}COGS today{% else %}Gharama za mauzo leo{% endif %}{% else %}{% if en %}COGS{% else %}Gharama ya bidhaa zilizouzwa{% endif %}{% endif %}</span><strong>{{ cogs_today|money }} TZS</strong></div>
+  <div><span>{% if en %}Discounts given{% else %}Mapunguzo yaliyotolewa{% endif %}</span><strong>{{ discounts_today|money }} TZS</strong></div>
+  <div><span>{% if is_today_filter %}{% if en %}Purchases today{% else %}Manunuzi ya leo{% endif %}{% else %}{% if en %}Purchases{% else %}Manunuzi{% endif %}{% endif %}</span><strong>{{ purchases_today|money }} TZS</strong></div>
+  <div><span>{% if is_today_filter %}{% if en %}Expenses today{% else %}Matumizi ya leo{% endif %}{% else %}{% if en %}Expenses{% else %}Matumizi{% endif %}{% endif %}</span><strong>{{ expenses_today|money }} TZS</strong></div>
+  <div><span>{% if en %}Debt sales{% else %}Mauzo ya mkopo{% endif %}</span><strong>{{ debt_sales_period|money }} TZS</strong></div>
+  <div><span>{% if en %}Debt collected{% else %}Madeni yaliyolipwa{% endif %}</span><strong>{{ debt_collected_period|money }} TZS</strong></div>
+</div>
+
+<div class="dashboard-chart-grid">
+  <section class="card dashboard-chart-card dashboard-trend-card">
+    <div class="card-head dashboard-card-head">
+      <div>
+        <h2>{% if is_today_filter %}{% if en %}Today’s performance{% else %}Utendaji wa leo{% endif %}{% else %}{% if en %}Performance trend{% else %}Mwenendo wa biashara{% endif %}{% endif %}</h2>
+        <p>{% if en %}Revenue, gross profit and expenses ·{% else %}Mapato, faida ghafi na matumizi ·{% endif %} {{ period_label|sw_text }}.</p>
+      </div>
+      <div class="chart-key" aria-label="{% if en %}Chart legend{% else %}Ufafanuzi wa grafu{% endif %}">
+        <span><i class="chart-key-dot revenue"></i>{% if en %}Sales{% else %}Mauzo{% endif %}</span>
+        <span><i class="chart-key-dot profit"></i>{% if en %}Profit{% else %}Faida{% endif %}</span>
+        <span><i class="chart-key-dot expense"></i>{% if en %}Expenses{% else %}Matumizi{% endif %}</span>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap">
+      <canvas id="salesTrendChart" aria-label="{% if en %}Sales performance chart for selected period{% else %}Grafu ya mauzo ya kipindi ulichochagua{% endif %}"></canvas>
+
+      <div class="dashboard-chart-tooltip" id="salesTrendTooltip" aria-hidden="true">
+        <div class="dashboard-chart-tooltip-date" data-tooltip-date></div>
+        <div class="dashboard-chart-tooltip-rows">
+          <div><span><i class="tooltip-dot revenue"></i>{% if en %}Sales{% else %}Mauzo{% endif %}</span><strong data-tooltip-sales>0 TZS</strong></div>
+          <div><span><i class="tooltip-dot profit"></i>{% if en %}Gross profit{% else %}Faida ghafi{% endif %}</span><strong data-tooltip-profit>0 TZS</strong></div>
+          <div><span><i class="tooltip-dot expense"></i>{% if en %}Expenses{% else %}Matumizi{% endif %}</span><strong data-tooltip-expenses>0 TZS</strong></div>
+          <div class="tooltip-net-row"><span>{% if en %}Net profit{% else %}Faida halisi{% endif %}</span><strong data-tooltip-net>0 TZS</strong></div>
+        </div>
+      </div>
+
+      <div class="chart-empty hidden" id="salesTrendEmpty">{% if en %}No sales or expenses for this period.{% else %}Hakuna mauzo wala matumizi kipindi hiki.{% endif %}</div>
+    </div>
+  </section>
+
+  <section class="card dashboard-chart-card payment-card">
+    <div class="card-head dashboard-card-head">
+      <div>
+        <h2>{% if en %}Payment mix{% else %}Njia za malipo{% endif %}</h2>
+        <p>{% if en %}Completed sales ·{% else %}Mauzo yaliyokamilika ·{% endif %} {{ period_label|sw_text }}.</p>
+      </div>
+    </div>
+    <div class="payment-chart-body">
+      <div class="donut-wrap">
+        <canvas id="paymentDonutChart" aria-label="{% if en %}Payment method donut chart{% else %}Grafu ya njia za malipo{% endif %}"></canvas>
+        <div class="donut-center"><span>{% if is_today_filter %}{% if en %}Today{% else %}Leo{% endif %}{% else %}{% if en %}Period{% else %}Kipindi{% endif %}{% endif %}</span><strong>{{ revenue|money }}</strong><small>TZS</small></div>
+      </div>
+      <div class="payment-legend">
+        {% for row in payment_summary %}
+        <div class="payment-legend-row">
+          <span class="payment-label"><i class="payment-dot payment-{{ row.key }}"></i>{{ row.label|sw_text }}</span>
+          <span class="payment-value"><strong>{{ row.amount|money }}</strong><small>{{ row.count }} {% if en %}sale{% else %}mauzo{% endif %}{% if en %}{{ row.count|pluralize }}{% endif %}</small></span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="dashboard-detail-grid section-gap">
+  <section class="card">
+    <div class="card-head dashboard-card-head">
+      <div>
+        <h2>{% if en %}Top products{% else %}Bidhaa zinazoongoza{% endif %}</h2>
+        <p>{% if en %}Best performers by revenue ·{% else %}Bidhaa zinazoongoza kwa mapato ·{% endif %} {{ period_label|sw_text }}.</p>
+      </div>
+    </div>
+    <div class="rank-list">
+      {% for row in top_products %}
+      <div class="rank-row">
+        <div class="rank-copy">
+          <span>{{ row.product__name }}</span>
+          <small>{{ row.quantity|qty }} {{ row.product__base_unit }} {% if en %}sold{% else %}imeuzwa{% endif %}</small>
+        </div>
+        <div class="rank-right">
+          <strong>{{ row.revenue|money }} TZS</strong>
+          <div class="rank-track"><i style="width:{{ row.percent|floatformat:0 }}%"></i></div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-block">{% if en %}No completed sales for this period.{% else %}Hakuna mauzo yaliyokamilika kipindi hiki.{% endif %}</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head dashboard-card-head">
+      <div>
+        <h2>{% if en %}Stock by category{% else %}Stoo kwa makundi{% endif %}</h2>
+        <p>{% if en %}Current inventory value using remaining FIFO batch cost.{% else %}Thamani ya stoo kwa gharama za makundi yaliyobaki.{% endif %}</p>
+      </div>
+      <a href="{% url 'stock' %}" class="text-link">{% if en %}View stock{% else %}Angalia stoo{% endif %}</a>
+    </div>
+    <div class="rank-list category-rank-list">
+      {% for row in category_stock %}
+      <div class="rank-row">
+        <div class="rank-copy">
+          <span>{{ row.name }}</span>
+          <small>{{ row.products }} {% if en %}product{% else %}bidhaa{% endif %}{{ row.products|pluralize }}</small>
+        </div>
+        <div class="rank-right">
+          <strong>{{ row.value|money }} TZS</strong>
+          <div class="rank-track category"><i style="width:{{ row.percent|floatformat:0 }}%"></i></div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-block">{% if en %}No active stock categories yet.{% else %}Hakuna makundi ya stoo yanayotumika.{% endif %}</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<div class="content-grid two-one section-gap dashboard-bottom-grid">
+  <section class="card">
+    <div class="card-head dashboard-card-head">
+      <div>
+        <h2>{% if en %}Recent sales{% else %}Mauzo ya karibuni{% endif %}</h2>
+        <p>{% if en %}Latest transactions ·{% else %}Miamala ya karibuni ·{% endif %} {{ period_label|sw_text }}.</p>
+      </div>
+      <a href="{% url 'sales' %}" class="text-link">{% if en %}View all{% else %}Angalia zote{% endif %}</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{% if en %}Receipt{% else %}Risiti{% endif %}</th><th>{% if en %}Cashier{% else %}Keshia{% endif %}</th><th>{% if en %}Time{% else %}Muda{% endif %}</th><th>{% if en %}Payment{% else %}Malipo{% endif %}</th><th>{% if en %}Amount{% else %}Kiasi{% endif %}</th><th>{% if en %}Status{% else %}Hali{% endif %}</th></tr></thead>
+        <tbody>
+          {% for s in recent_sales %}
+          <tr>
+            <td><a href="{% url 'sale_detail' s.id %}" class="table-link">{{ s.receipt_no }}</a></td>
+            <td>{{ s.cashier.get_full_name|default:s.cashier.username }}</td>
+            <td>{{ s.sold_at|date:'d M, H:i' }}</td>
+            <td>{{ s.get_payment_method_display|sw_text }}</td>
+            <td>{{ s.grand_total|money }}</td>
+            <td><span class="badge {{ s.status }}">{{ s.get_status_display|sw_text }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="empty">{% if en %}No sales yet.{% else %}Bado hakuna mauzo.{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head dashboard-card-head">
+      <div>
+        <h2>{% if en %}Stock attention{% else %}Tahadhari za stoo{% endif %}</h2>
+        <p>{% if en %}Products at or below their alert level.{% else %}Bidhaa zilizofikia au kushuka chini ya kiwango cha tahadhari.{% endif %}</p>
+      </div>
+      <a href="{% url 'stock' %}" class="text-link">{% if en %}Manage{% else %}Simamia{% endif %}</a>
+    </div>
+    <div class="stock-mini dashboard-stock-mini">
+      {% for p in low_products %}
+      <div>
+        <span>
+          <strong>{{ p.name }}</strong>
+          <small>{{ p.category.name }} {% if en %}· Alert{% else %}· Tahadhari{% endif %} {{ p.low_stock_level|qty }} {{ p.base_unit }}</small>
+        </span>
+        <b class="{% if p.dashboard_stock_qty <= 0 %}stock-zero{% endif %}">{{ p.dashboard_stock_qty|qty }} {{ p.base_unit }}</b>
+      </div>
+      {% empty %}
+      <div class="empty-block">{% if en %}No low-stock products.{% else %}Hakuna bidhaa zilizo chini ya kiwango.{% endif %}</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ dashboard_chart_data|json_script:"dashboard-data" }}
+{% endblock %}

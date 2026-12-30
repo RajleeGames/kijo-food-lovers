@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block page_title %}{{ title|sw_text }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title|sw_text }}</h1><p>{% if en %}Update customer contact details without changing sales or payment history.{% else %}Hariri mawasiliano ya mteja bila kubadili historia ya mauzo au malipo.{% endif %}</p></div><a class="btn btn-secondary" href="{% url 'customer_detail' customer.id %}">{% if en %}Back{% else %}Rudi{% endif %}</a></div>
+<section class="card form-card"><form method="post" class="stack-form">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}{{ form.as_p }}<div class="form-actions"><button class="btn btn-primary" type="submit">{% if en %}Save changes{% else %}Hifadhi mabadiliko{% endif %}</button></div></form></section>
+{% endblock %}

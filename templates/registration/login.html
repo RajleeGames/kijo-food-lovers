@@ -1,0 +1,60 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if en %}en{% else %}sw{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if en %}Sign in ·{% else %}Ingia ·{% endif %} {{ shop.name|default:'KIJO FOOD LOVERS' }}</title>
+  {% if shop.logo %}<link rel="icon" href="{{ shop.logo.url }}">{% endif %}
+  <link rel="stylesheet" href="{% static 'core/app.css' %}?v=kijo-v5">
+</head>
+<body class="login-body wl-login-v9 wl-login-v10">
+  <div class="mfp-page-loader" id="mfpPageLoader" aria-hidden="true">
+    <div class="mfp-loader-content" role="status" aria-live="polite">
+      <div class="mfp-loader-symbol" aria-hidden="true">
+        <span class="mfp-loader-ring"></span>
+        {% if shop.logo %}<span class="mfp-loader-logo"><img src="{{ shop.logo.url }}" alt=""></span>{% endif %}
+      </div>
+      <span class="mfp-loader-text" id="mfpPageLoaderText">{% if en %}Signing in…{% else %}Inaingia…{% endif %}</span>
+    </div>
+  </div>
+  <main class="wl-login-shell">
+    <aside class="wl-login-hero" aria-label="{% if en %}Store overview{% else %}Muhtasari wa duka{% endif %}">
+      {% if shop.login_background %}<img class="wl-login-photo" src="{{ shop.login_background.url }}" alt="" fetchpriority="high">{% else %}<img class="wl-login-photo" src="{% static 'grains.png' %}" alt="">{% endif %}
+      <div class="wl-hero-copy">
+        <span class="wl-hero-kicker">{{shop.name}} {% if en %}· Store management system{% else %}· Mfumo wa usimamizi wa duka{% endif %}</span>
+        <h2>{% if en %}Manage your store with confidence{% else %}Simamia duka lako kwa uhakika{% endif %}</h2>
+        <p>{% if en %}Sales, inventory and daily operations in one place.{% else %}Mauzo, stoo na shughuli za kila siku sehemu moja.{% endif %}</p>
+        <div class="wl-hero-features">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-7H6M9 20h.01M18 20h.01"/></svg>{% if en %}Point of sale{% else %}Mauzo{% endif %}</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm-9 5 9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg>{% if en %}Inventory{% else %}Stoo na bidhaa{% endif %}</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-4-2-3 2-3-2-4 2zM8 8h8M8 12h5"/></svg>{% if en %}Orders{% else %}Oda{% endif %}</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 16v-4M12 16V8M16 16V5"/></svg>{% if en %}Reports{% else %}Ripoti{% endif %}</span>
+        </div>
+      </div>
+    </aside>
+    <section class="wl-login-right" aria-labelledby="signin-title">
+      <div class="wl-login-panel">{% if kijo_demo %}<p class="ko-demo-label">DEMO ONLY · MFANO TU</p>{% endif %}{% include "_lang.html" %}
+        <header class="wl-login-brand">
+          {% if shop.logo %}<img class="wl-shop-logo" src="{{ shop.logo.url }}" alt="{{ shop.name }} logo">{% endif %}
+          <div class="wl-shop-name">{{ shop.name|default:'KIJO FOOD LOVERS' }}</div>
+          <span>{% if en %}POS &amp; Inventory System{% else %}Mfumo wa mauzo na stoo{% endif %}</span>
+        </header>
+        <div class="wl-login-heading"><h1 id="signin-title">{% if en %}Welcome back{% else %}Karibu tena{% endif %}</h1><p>{% if en %}Sign in to your account to continue.{% else %}Ingia kwenye akaunti yako ili kuendelea.{% endif %}</p></div>
+        {% if form.errors %}<p class="alert error">{% if en %}Wrong username or password.{% else %}Jina la mtumiaji au nenosiri si sahihi.{% endif %}</p>{% endif %}{% if messages %}<div class="wl-login-messages" role="status">{% for message in messages %}<div class="alert {{ message.tags }}">{{ message|sw_text }}</div>{% endfor %}</div>{% endif %}
+        <form method="post" class="wl-login-form" autocomplete="on" data-loading-message="{% if en %}Signing in…{% else %}Inaingia…{% endif %}">
+          {% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+          <label for="loginUsername">{% if en %}Username{% else %}Jina la mtumiaji{% endif %}</label>
+          <div class="wl-login-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><input type="text" id="loginUsername" name="username" value="{{ form.username.value|default_if_none:'' }}" autocomplete="username" placeholder="{% if en %}Enter username{% else %}Andika jina la mtumiaji{% endif %}" required></div>
+          <label for="loginPassword">{% if en %}Password{% else %}Nenosiri{% endif %}</label>
+          <div class="wl-login-field wl-password-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="{% if en %}Enter password{% else %}Andika nenosiri{% endif %}" required><button type="button" class="wl-password-toggle" data-password-toggle="loginPassword" aria-controls="loginPassword">{% if en %}Show{% else %}Onyesha{% endif %}</button></div>
+          <button type="submit" class="wl-signin" data-loading-label="{% if en %}Signing in…{% else %}Inaingia…{% endif %}">{% if en %}Sign in{% else %}Ingia{% endif %} <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="wl-login-help">{% if en %}Forgot your password? Contact your administrator.{% else %}Umesahau nenosiri? Wasiliana na msimamizi.{% endif %}{% if shop.phone %} <a href="tel:{{shop.phone}}">{{shop.phone}}</a>{% endif %}</p>
+        <footer class="wl-login-credit">{% if en %}Powered by{% else %}Inaendeshwa na{% endif %} <a href="https://worldlinksecurity.co.tz/">WorldLink Security Systems</a></footer>
+      </div>
+    </section>
+  </main>
+  <script src="{% static 'core/app.js' %}?v=kijo-v5" defer></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% load shop %}
+{% block page_title %}{% t 'Mipangilio ya SMS' 'SMS settings' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% t 'Mipangilio ya SMS' 'SMS settings' %}</h1><p>{% t 'Dhibiti SMS za matawi yote.' 'Manage notifications for all branches.' %}</p></div><a href="{% url 'sms_hub' %}" class="btn btn-secondary">{% t 'Rudi' 'Back' %}</a></div>
+<form method="post" class="sms-settings-form">{% csrf_token %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">
+{% if form.errors %}<div class="alert error">{{form.errors}}</div>{% endif %}
+<section class="card"><div class="card-head"><h2>{% t 'Huduma ya SMS' 'SMS provider' %}</h2></div><div class="form-body">
+<div class="form-grid two"><label>{% t 'Jina la mtumaji (herufi 11)' 'Sender name (11 characters)' %}{{form.sender}}</label><label>{% t 'Hali ya SMS' 'SMS mode' %}{{form.mode}}</label></div>
+<div class="sms-connection"><div><span>{% t 'Huduma' 'Provider' %}</span><strong>Beem Africa</strong></div><div><span>{% t 'API' 'API credentials' %}</span><strong>{% if configured %}{% t 'Zimewekwa' 'Configured' %}{% else %}{% t 'Hazijawekwa' 'Not configured' %}{% endif %}</strong></div><div><span>{% t 'SMS halisi' 'Live sending' %}</span><strong>{% if live_ready %}{% t 'Tayari' 'Ready' %}{% else %}{% t 'Imezimwa' 'Disabled' %}{% endif %}</strong></div><div><span>{% t 'SMS za malipo' 'Automatic sending' %}</span><strong>{% if auto_ready %}{% t 'Tayari' 'Ready' %}{% else %}{% t 'Imezimwa' 'Disabled' %}{% endif %}</strong></div></div>
+<p class="field-note">{% t 'API key na secret huwekwa kwenye seva. Beem lazima iidhinishe jina la mtumaji. Jaribu kwanza bila kutuma SMS halisi.' 'API key and secret stay on the server. Beem must approve the sender name. Use test mode before enabling live SMS.' %}</p>
+</div></section>
+<section class="card"><div class="card-head"><h2>{% t 'Namba ambazo hazipokei SMS' 'SMS opt-outs' %}</h2></div><div class="form-body"><label>{% t 'Namba moja kwa kila mstari' 'One number per line' %}{{form.blocked_numbers}}</label></div></section>
+<div class="form-actions"><a href="{% url 'sms_hub' %}" class="btn btn-secondary">{% t 'Ghairi' 'Cancel' %}</a><button class="btn btn-primary">{% t 'Hifadhi mipangilio' 'Save settings' %}</button></div></form>
+{% endblock %}

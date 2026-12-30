@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block body_class %}pos-page{% endblock %}
+{% block page_title %}{% if en %}Point of Sale{% else %}Sehemu ya mauzo{% endif %}{% endblock %}
+
+{% block content %}
+<input id="orderKey" data-clerk="{{ user.id }}" type="hidden" value="{{order_key}}"><div class="pos-layout pos-workspace">
+  <section class="pos-products card">
+    <div class="pos-toolbar">
+      <div class="pos-toolbar-copy">
+        <h1>{% if en %}New order{% else %}Oda mpya{% endif %}</h1>
+        <p>{% if en %}Select a product, unit and quantity.{% else %}Chagua bidhaa, kipimo na kiasi.{% endif %}</p>
+      </div>
+
+      <div class="search-box">
+        <input
+          id="posSearch"
+          class="form-control"
+          type="search"
+          autocomplete="off"
+          placeholder="{% if en %}Search product, category or unit{% else %}Tafuta bidhaa, kundi au kipimo{% endif %}"
+          aria-label="{% if en %}Search products{% else %}Tafuta bidhaa{% endif %}"
+        >
+      </div>
+    </div>
+
+    <div class="pos-category-wrap">
+      <div class="pos-categories" id="posCategories" aria-label="{% if en %}Product categories{% else %}Makundi ya bidhaa{% endif %}"></div>
+      <span class="product-count" id="productCount"></span>
+    </div>
+
+    <div class="product-scroll" id="productScroll">
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+  </section>
+
+  <aside class="cart-panel card">
+    <div class="cart-head">
+      <div>
+        <h2>{% if en %}Current bill{% else %}Oda ya sasa{% endif %}</h2>
+        <p id="cartCount">{% if en %}0 items{% else %}Bidhaa 0{% endif %}</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="clearCart" type="button">{% if en %}Clear{% else %}Ondoa{% endif %}</button>
+    </div>
+
+    <div class="cart-lines" id="cartLines">
+      <div class="cart-empty">{% if en %}No items added yet.{% else %}Bado hujaongeza bidhaa.{% endif %}</div>
+    </div>
+
+    <div class="cart-checkout">
+      <div class="cart-summary">
+        <div>
+          <span>{% if en %}Subtotal{% else %}Jumla ndogo{% endif %}</span>
+          <strong id="cartSubtotal">0</strong>
+        </div>
+        <div>
+          <span>{% if en %}Item discounts{% else %}Mapunguzo ya bidhaa{% endif %}</span>
+          <strong id="cartItemDiscount">0</strong>
+        </div>
+
+        <label class="summary-input">
+          <span>{% if en %}Bill discount{% else %}Punguzo la oda{% endif %}</span>
+          <input
+            id="saleDiscount"
+            class="form-control money-input"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="0"
+          >
+        </label>
+
+        <div class="grand-row">
+          <span>{% if en %}Total{% else %}Jumla{% endif %}</span>
+          <strong><b id="cartGrand">0</b> TZS</strong>
+        </div>
+      </div>
+
+      <div class="checkout-fields">
+        <label class="checkout-field">
+          <span>{% if en %}Customer{% else %}Mteja{% endif %}</span>
+          <input id="customerName" class="form-control" autocomplete="off" placeholder="{% if en %}Customer name{% else %}Jina la mteja{% endif %}">
+        </label>
+
+        <label class="checkout-field">
+          <span>{% if en %}Phone{% else %}Simu{% endif %}</span>
+          <input id="customerPhone" class="form-control" autocomplete="off" inputmode="tel" placeholder="{% if en %}Phone for SMS (optional){% else %}Simu ya SMS (si lazima){% endif %}">
+        </label>
+
+        <label class="checkout-field checkout-field-payment" style="display:none">
+          <span>{% if en %}Payment{% else %}Malipo{% endif %}</span>
+          <select id="paymentMethod" class="form-control">
+            <option value="cash">{% if en %}Cash{% else %}Taslimu{% endif %}</option>
+            <option value="mobile_money">{% if en %}Mobile Money{% else %}Pesa kwa simu{% endif %}</option>
+            <option value="bank">{% if en %}Bank{% else %}Benki{% endif %}</option>
+            <option value="debt">{% if en %}Debt{% else %}Deni{% endif %}</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="pos-debt-note hidden" id="posDebtNote">
+        {% if en %}Debt sale: customer name is required. The full bill will be added to that customer’s balance.{% else %}Mauzo ya mkopo yanahitaji jina la mteja. Jumla itaongezwa kwenye deni lake.{% endif %}
+      </div>
+
+      <button class="btn btn-primary btn-block btn-lg" id="completeSale" type="button">{% if en %}Save &amp; print order{% else %}Hifadhi na uchapishe oda{% endif %}</button>
+      <div class="form-error" id="posError"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="modalProductName">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalProductName">{% if en %}Product{% else %}Bidhaa{% endif %}</h2>
+        <p id="modalStock"></p>
+      </div>
+      <button class="modal-close" type="button" data-close-modal="addModal" aria-label="{% if en %}Close{% else %}Funga{% endif %}">×</button>
+    </div>
+
+    <div class="form-body modal-form">
+      <div class="form-grid one">
+        <label>
+          {% if en %}Selling unit{% else %}Kipimo cha kuuza{% endif %}
+          <select id="modalUnit" class="form-control"></select>
+        </label>
+
+        <label>
+          {% if en %}Quantity{% else %}Kiasi{% endif %}
+          <input
+            id="modalQty"
+            class="form-control"
+            inputmode="decimal"
+            step="any"
+            autocomplete="off"
+            placeholder="{% if en %}e.g. 1.5{% else %}mf. 1.5{% endif %}"
+          >
+        </label>
+
+        <label>
+          {% if en %}Money discount{% else %}Punguzo la fedha{% endif %}
+          <input
+            id="modalDiscount"
+            class="form-control"
+            inputmode="decimal"
+            step="any"
+            autocomplete="off"
+            placeholder="0"
+          >
+        </label>
+
+        <div class="modal-total">
+          <span>{% if en %}Line total{% else %}Jumla ya bidhaa{% endif %}</span>
+          <strong id="modalLineTotal">0 TZS</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-modal="addModal">{% if en %}Cancel{% else %}Ghairi{% endif %}</button>
+        <button class="btn btn-primary" id="addToCart" type="button">{% if en %}Add to bill{% else %}Ongeza kwenye oda{% endif %}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<form id="csrfForm" style="display:none">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.MFP_PRODUCTS = JSON.parse("{{ products_json|escapejs }}");
+</script>
+{% endblock %}

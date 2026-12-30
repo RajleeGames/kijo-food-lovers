@@ -1,0 +1,5 @@
+{% load static %}
+<div id="kijo-qz-config" hidden data-cert="{% url 'qz_certificate' %}" data-sign="{% url 'qz_sign' %}" data-printer="{{qz_printer_name}}" data-auto="{% if request.GET.print %}1{% else %}0{% endif %}"></div>
+{% if receipt %}{{ receipt|json_script:"kijo-receipt-data" }}{% endif %}
+<script src="{% static 'vendor/qz/qz-tray.js' %}"></script>
+<script src="{% static 'core/kijo_qz.js' %}?v=kijo-v4"></script>

@@ -1,0 +1,13 @@
+[Unit]
+Description=KIJO FOOD LOVERS database and media backup
+
+[Service]
+Type=oneshot
+User=kijo
+Group=kijo
+WorkingDirectory=/var/www/kijo-food-lovers
+EnvironmentFile=/etc/kijo-food-lovers/kijo.env
+UMask=0077
+ExecStart=/var/www/kijo-food-lovers/.venv/bin/python deploy/backup.py
+NoNewPrivileges=true
+PrivateTmp=true

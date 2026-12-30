@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% load shop %}
+{% block page_title %}{% t 'Matawi' 'Branches' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if editing %}{% t 'Hariri tawi' 'Edit branch' %}{% else %}{% t 'Ongeza tawi' 'Add branch' %}{% endif %}</h1><p>{% t 'Eneo na simu zitaonekana kwenye risiti za tawi hili.' 'Location and phone appear on this branch’s receipts.' %}</p></div><a class="btn btn-secondary" href="{% url 'branches' %}">{% t 'Rudi' 'Back' %}</a></div>
+<section class="card form-card"><form method="post" class="form-body">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+{% if form.errors %}<div class="alert error">{% t 'Hakiki taarifa za tawi.' 'Check the branch details.' %}{{form.errors}}</div>{% endif %}
+<label>{% t 'Jina la tawi' 'Branch name' %}{{form.name}}</label>
+<label>{% t 'Kodi ya tawi (mf. MAIN, MOSHI)' 'Branch code (e.g. MAIN, MOSHI)' %}{{form.code}}</label>
+<label>{% t 'Eneo' 'Location' %}{{form.address}}</label>
+<label>{% t 'Simu' 'Phone' %}{{form.phone}}</label>
+<p class="field-note">{% t 'Eneo au simu ikiachwa wazi, taarifa za Mipangilio zitatumika.' 'Blank location or phone uses the business settings.' %}</p>
+<div class="form-actions"><a class="btn btn-secondary" href="{% url 'branches' %}">{% t 'Ghairi' 'Cancel' %}</a><button class="btn btn-primary">{% t 'Hifadhi' 'Save' %}</button></div>
+</form></section>
+{% endblock %}

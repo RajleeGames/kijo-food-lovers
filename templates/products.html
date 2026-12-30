@@ -1,0 +1,99 @@
+{% extends 'base.html' %}{% load mfp %}
+{% block page_title %}{% if en %}Products{% else %}Bidhaa{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{% if en %}Products{% else %}Bidhaa{% endif %}</h1><p>{% if en %}Products, units and prices are shared across branches. Stock is branch-specific.{% else %}Bidhaa, vipimo na bei ni za matawi yote. Stoo ni ya kila tawi.{% endif %}</p></div>
+  <div class="head-actions">
+    <button class="btn btn-secondary" type="button" data-open-modal="manageCategoriesModal">{% if en %}Categories{% else %}Makundi{% endif %}</button>
+    <button class="btn btn-secondary" type="button" data-open-modal="categoryModal">{% if en %}Add category{% else %}Ongeza kundi{% endif %}</button>
+    <a href="{% url 'product_create' %}" class="btn btn-primary">{% if en %}Add product{% else %}Ongeza bidhaa{% endif %}</a>
+  </div>
+</div>
+
+<div class="toolbar card compact">
+  <form method="get" class="inline-search product-search">
+    <input class="form-control" name="q" value="{{ q }}" placeholder="{% if en %}Search product or category{% else %}Tafuta bidhaa au kundi{% endif %}">
+    <button class="btn btn-secondary">{% if en %}Search{% else %}Tafuta{% endif %}</button>
+    {% if q %}<a class="btn btn-ghost" href="{% url 'products' %}">{% if en %}Clear{% else %}Ondoa{% endif %}</a>{% endif %}
+  </form>
+</div>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{% if en %}Product{% else %}Bidhaa{% endif %}</th><th>{% if en %}Category{% else %}Kundi{% endif %}</th><th>{% if en %}Stock{% else %}Stoo{% endif %}</th><th>{% if en %}Selling units{% else %}Vipimo vya kuuza{% endif %}</th><th>{% if en %}Status{% else %}Hali{% endif %}</th><th class="align-right">{% if en %}Actions{% else %}Vitendo{% endif %}</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><a class="table-primary guta-product-link" href="{% url 'stock_detail' p.pk %}">{{ p.name }}</a><small class="cell-sub">{% if en %}Base:{% else %}Msingi{% endif %} {{ p.base_unit }}</small></td>
+          <td>{{ p.category.name }}</td>
+          <td>{{ p.stock_qty|qty }} {{ p.base_unit }}</td>
+          <td><div class="unit-tags">{% for u in p.selling_units.all %}<span class="{% if not u.is_active %}muted-tag{% endif %}">{{ u.name }} · {{ u.selling_price|money }}</span>{% empty %}<span class="warn-text">{% if en %}No selling unit{% else %}Hakuna kipimo cha kuuza{% endif %}</span>{% endfor %}</div></td>
+          <td><span class="badge {% if p.is_active %}completed{% else %}voided{% endif %}">{% if p.is_active %}{% if en %}Active{% else %}Inatumika{% endif %}{% else %}{% if en %}Archived{% else %}Zilizowekwa pembeni{% endif %}{% endif %}</span></td>
+          <td>
+            <div class="row-actions">
+              <a class="btn btn-secondary btn-sm" href="{% url 'stock_detail' p.id %}">{% if en %}Details{% else %}Taarifa{% endif %}</a><a class="btn btn-secondary btn-sm" href="{% url 'product_edit' p.id %}">{% if en %}Edit{% else %}Hariri{% endif %}</a>
+              <form method="post" action="{% url 'product_toggle' p.id %}">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}<button class="btn btn-ghost btn-sm" type="submit">{% if p.is_active %}{% if en %}Archive{% else %}Hifadhi kwenye kumbukumbu{% endif %}{% else %}{% if en %}Activate{% else %}Washa{% endif %}{% endif %}</button></form>
+              <button class="btn btn-danger-soft btn-sm" type="button"
+                      data-confirm-url="{% url 'product_delete' p.id %}"
+                      data-confirm-title="Delete {{ p.name }}?"
+                      data-confirm-text="{% if en %}If this product has sales or stock history, KIJO FOOD LOVERS will archive it instead so your reports stay correct.{% else %}Bidhaa yenye mauzo au stoo itawekwa pembeni ili kulinda ripoti zako.{% endif %}"
+                      data-confirm-label="Delete / archive">{% if en %}Delete{% else %}Futa{% endif %}</button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="empty">{% if en %}No products found.{% else %}Hakuna bidhaa.{% endif %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="modal" id="categoryModal" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+  <div class="modal-card modal-small">
+    <div class="modal-head">
+      <div><h2 id="categoryModalTitle">{% if en %}Add category{% else %}Ongeza kundi{% endif %}</h2><p>{% if en %}Create a simple product category.{% else %}Unda kundi la bidhaa.{% endif %}</p></div>
+      <button class="modal-close" type="button" data-close-modal="categoryModal" aria-label="{% if en %}Close{% else %}Funga{% endif %}">×</button>
+    </div>
+    <form method="post" action="{% url 'category_create' %}" class="form-body modal-form">
+      {% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+      <input type="hidden" name="is_active" value="on">
+      <label>{% if en %}Category name{% else %}Jina la kundi{% endif %}<input class="form-control" name="name" placeholder="{% if en %}e.g. Fish{% else %}mf. Mchele{% endif %}" required></label>
+      <div class="modal-actions"><button class="btn btn-secondary" type="button" data-close-modal="categoryModal">{% if en %}Cancel{% else %}Ghairi{% endif %}</button><button class="btn btn-primary" type="submit">{% if en %}Add category{% else %}Ongeza kundi{% endif %}</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="manageCategoriesModal" role="dialog" aria-modal="true" aria-labelledby="manageCategoriesTitle">
+  <div class="modal-card modal-wide">
+    <div class="modal-head">
+      <div><h2 id="manageCategoriesTitle">{% if en %}Manage categories{% else %}Simamia makundi{% endif %}</h2><p>{% if en %}Edit names, archive unused groups, or remove categories that have no products.{% else %}Hariri majina, weka pembeni makundi yasiyotumika au futa makundi yasiyo na bidhaa.{% endif %}</p></div>
+      <button class="modal-close" type="button" data-close-modal="manageCategoriesModal" aria-label="{% if en %}Close{% else %}Funga{% endif %}">×</button>
+    </div>
+    <div class="modal-table-wrap">
+      <table>
+        <thead><tr><th>{% if en %}Name{% else %}Jina{% endif %}</th><th>{% if en %}Products{% else %}Bidhaa{% endif %}</th><th>{% if en %}Active{% else %}Inatumika{% endif %}</th><th class="align-right">{% if en %}Actions{% else %}Vitendo{% endif %}</th></tr></thead>
+        <tbody>
+        {% for c in categories %}
+          <tr>
+            <td><input class="table-input" name="name" value="{{ c.name }}" form="cat-form-{{ c.id }}" required></td>
+            <td>{{ c.product_count }}</td>
+            <td><input class="table-check" type="checkbox" name="is_active" form="cat-form-{{ c.id }}" {% if c.is_active %}checked{% endif %}></td>
+            <td>
+              <form id="cat-form-{{ c.id }}" method="post" action="{% url 'category_update' c.id %}">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}</form>
+              <div class="row-actions">
+                <button class="btn btn-secondary btn-sm" type="submit" form="cat-form-{{ c.id }}">{% if en %}Save{% else %}Hifadhi{% endif %}</button>
+                <button class="btn btn-danger-soft btn-sm" type="button"
+                        data-confirm-url="{% url 'category_delete' c.id %}"
+                        data-confirm-title="Delete {{ c.name }}?"
+                        data-confirm-text="{% if en %}Categories already used by products are archived instead of permanently removed.{% else %}Makundi yenye bidhaa huwekwa pembeni ili kuhifadhi historia.{% endif %}"
+                        data-confirm-label="Delete / archive">{% if en %}Delete{% else %}Futa{% endif %}</button>
+              </div>
+            </td>
+          </tr>
+        {% empty %}<tr><td colspan="4" class="empty">{% if en %}No categories yet.{% else %}Bado hakuna makundi.{% endif %}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

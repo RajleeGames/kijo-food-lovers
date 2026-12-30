@@ -1,0 +1,15 @@
+{% load shop %}
+<section class="ko-print-receipt ticket" aria-label="{% t 'Risiti ya kuchapisha' 'Printable receipt' %}">
+  <header><h2>{{o.shop.name}}</h2>{% if o.shop.address %}{{o.shop.address}}<br>{% endif %}{% if o.shop.phone %}{% t 'Simu' 'Phone' %}: {{o.shop.phone}}<br>{% endif %}{% if o.shop.tin %}TIN: {{o.shop.tin}}{% endif %}
+  {% if o.shop.branch %}<br>{% t 'Tawi' 'Branch' %}: {{o.shop.branch}}{% endif %}
+  <h3>{% if o.sale.status == 'voided' %}{% t 'IMEBATILISHWA' 'VOIDED' %}{% elif o.status == 'credit' %}{% t 'MAUZO YA MKOPO' 'CREDIT SALE' %}{% elif o.sale.payment_method == 'cash' %}{% t 'RISITI YA MAUZO TASLIMU' 'CASH SALE RECEIPT' %}{% elif o.sale %}{% t 'RISITI YA MAUZO' 'SALES RECEIPT' %}{% elif o.status == 'cancelled' %}{% t 'ODA IMEFUTWA' 'CANCELLED ORDER' %}{% else %}{% t 'ODA · HAIJALIPIWA' 'ORDER · UNPAID' %}{% endif %}</h3>
+  {% if o.sale %}<strong>{{o.sale.receipt_no}}</strong><br>{{o.sale.sold_at|date:'d/m/Y H:i'}} · {{o.sale.cashier.username}}<br>{% endif %}
+  {{o.number}} · {{o.created|date:'d/m/Y H:i'}}<br>{{o.clerk.username}}{% if o.customer %}<br>{{o.customer}} {{o.phone}}{% endif %}
+  </header>
+  <table><thead><tr><th>{% t 'Bidhaa' 'Item' %}</th><th>{% t 'Kiasi' 'Qty' %}</th><th>{% t 'Bei' 'Price' %}</th><th>{% t 'Jumla' 'Total' %}</th></tr></thead><tbody>
+  {% for x in o.lines.all %}<tr><td>{{x.label}}{% if x.discount %}<small>{% t 'Punguzo' 'Discount' %} −{{x.discount|n}}</small>{% endif %}</td><td>{{x.qty|n}}</td><td>{{x.price|n}}</td><td>{{x.amount|n}}</td></tr>{% endfor %}
+  </tbody></table>
+  {% if o.bill_discount %}<p>{% t 'Punguzo la oda' 'Bill discount' %} −{{o.bill_discount|n}}</p>{% endif %}
+  <strong class="ko-receipt-total">{% t 'Jumla' 'Total' %} · TZS {{o.total|n}}</strong>
+  {% if o.sale and o.sale.status != 'voided' and o.status != 'credit' %}<p>{% t 'Imelipwa' 'Paid' %} · {{o.sale.get_payment_method_display|sw_text}}{% if o.sale.payment_method == 'cash' %}<br>{% t 'Taslimu' 'Cash' %} {{o.tender|n}}<br>{% t 'Chenji' 'Change' %} {{o.change|n}}{% endif %}</p><p>{{o.shop.receipt_footer}}</p>{% elif not o.sale and o.status != 'cancelled' %}<p>{% t 'Hii si risiti ya malipo.' 'This is not proof of payment.' %}</p>{% endif %}
+</section>

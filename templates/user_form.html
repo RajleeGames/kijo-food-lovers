@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block page_title %}{{ title|default:'User' |sw_text }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title|default:'User' |sw_text }}</h1><p>{% if target_user %}{% if en %}Update account details, role, status or password.{% else %}Badilisha taarifa za akaunti, wadhifa, hali au nenosiri.{% endif %}{% else %}{% if en %}Create an Admin, Manager or Cashier account.{% else %}Unda akaunti ya msimamizi mkuu, meneja au keshia.{% endif %}{% endif %}</p></div><a class="btn btn-secondary" href="{% url 'users' %}">{% if en %}Back{% else %}Rudi{% endif %}</a></div>
+<section class="card form-card">
+  <form method="post" class="form-body">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+    {% if form.non_field_errors %}<div class="alert error">{{ form.non_field_errors|striptags }}</div>{% endif %}
+    <label>{% if en %}Username{% else %}Jina la mtumiaji{% endif %}{{ form.username }}{% if form.username.errors %}<span class="field-error">{{ form.username.errors|striptags }}</span>{% endif %}</label>
+    <div class="form-grid two"><label>{% if en %}First name{% else %}Jina la kwanza{% endif %}{{ form.first_name }}</label><label>{% if en %}Last name{% else %}Jina la mwisho{% endif %}{{ form.last_name }}</label></div>
+    <label>{% if en %}Role{% else %}Wadhifa{% endif %}{{ form.role }}</label>
+    <label>{% if en %}Assigned branch{% else %}Tawi la kazi{% endif %}{{form.branch}}{{form.branch.errors}}<span class="field-note">{% if en %}Managers and cashiers use only this branch; admins can switch.{% else %}Meneja na keshia hutumia tawi hili tu; Admin anaweza kubadili tawi.{% endif %}</span></label>
+    <label>{% if en %}Password{% else %}Nenosiri{% endif %}{{ form.password }}{% if form.password.help_text %}<span class="field-note">{{ form.password.help_text|sw_text }}</span>{% endif %}</label>
+    <label class="toggle-row"><span><span class="toggle-title">{% if en %}Active account{% else %}Akaunti inayotumika{% endif %}</span><small>{% if en %}User can sign in while active.{% else %}Mtumiaji anaweza kuingia ikiwa akaunti inatumika.{% endif %}</small></span>{{ form.is_active }}</label>
+    <div class="form-actions"><a class="btn btn-secondary" href="{% url 'users' %}">{% if en %}Cancel{% else %}Ghairi{% endif %}</a><button class="btn btn-primary">{{ submit_label|default:'Save' |sw_text }}</button></div>
+  </form>
+</section>
+{% endblock %}

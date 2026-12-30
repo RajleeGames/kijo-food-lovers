@@ -1,0 +1,88 @@
+{% extends 'base.html' %}{% load shop l10n %}
+{% block page_title %}{{o.number}}{% endblock %}
+{% block content %}
+<div class="ko-order-workspace">
+  <div class="page-head ko-heading no-print">
+    <div><a class="text-link" href="{% url 'orders' %}">← {% t 'Oda zote' 'All orders' %}</a><div class="ko-title-line"><h1>{{o.number}}</h1>{% include '_status.html' %}</div><p>{{o.created|date:'d M Y · H:i'}} · {{o.clerk.get_full_name|default:o.clerk.username}}</p></div>
+    <div class="head-actions"><a href="{% url 'printer_setup' %}" class="btn btn-secondary">{% t 'Printer' 'Printer' %}</a>{% if o.sale %}<button type="button" class="btn btn-primary" data-kijo-print>{% t 'Chapisha risiti' 'Print receipt' %}</button>{% else %}<button type="button" class="btn btn-secondary" data-kijo-print>{% t 'Chapisha oda' 'Print order' %}</button>{% endif %}<a class="btn btn-secondary" href="{% url 'pos' %}">+ {% t 'Oda mpya' 'New order' %}</a></div>
+  </div>
+  <p id="kijo-print-status" class="ko-print-status" role="status" aria-live="polite" hidden></p>
+  <section class="card ko-steps no-print" aria-label="{% t 'Hatua za oda' 'Order progress' %}">
+    <div class="ko-step done"><span class="ko-step-icon">✓</span><div><strong>{% t 'Oda imeandikwa' 'Order created' %}</strong><small>{{o.created|date:'d M · H:i'}} · {{o.clerk.username}}</small></div></div>
+    <div class="ko-step {% if o.verified_at %}done{% elif o.status == 'pending' %}current{% endif %}"><span class="ko-step-icon">{% if o.verified_at %}✓{% else %}2{% endif %}</span><div><strong>{% t 'Kagua bidhaa' 'Verify goods' %}</strong><small>{% if o.verified_at %}{{o.verified_at|date:'d M · H:i'}} · {{o.verified_by.username}}{% elif o.status == 'cancelled' %}{% t 'Imefutwa' 'Cancelled' %}{% else %}{% t 'Bado haijakaguliwa' 'Awaiting verification' %}{% endif %}</small></div></div>
+    <div class="ko-step {% if o.sale.status == 'completed' %}done{% elif o.status == 'verified' %}current{% endif %}"><span class="ko-step-icon">{% if o.sale.status == 'completed' %}✓{% else %}3{% endif %}</span><div><strong>{% t 'Malipo na risiti' 'Payment & receipt' %}</strong><small>{% if o.sale %}{{o.sale.receipt_no}} · {{o.sale.cashier.username}}{% elif o.status == 'cancelled' %}{% t 'Imefutwa' 'Cancelled' %}{% else %}{% t 'Bado haijalipwa' 'Awaiting payment' %}{% endif %}</small></div></div>
+  </section>
+  <div class="ko-detail-grid no-print">
+    <div class="ko-main-column">
+      <section class="card ko-items-card">
+        <div class="ko-filter-head"><div><h2>{% t 'Bidhaa za oda' 'Order items' %}</h2><p>{{line_count}} {% t 'bidhaa' 'item lines' %}</p></div><div class="ko-item-actions">{% if o.status == 'pending' or o.status == 'verified' %}<a class="btn btn-secondary btn-sm" href="#ko-add-card">+ {% t 'Ongeza bidhaa' 'Add item' %}</a>{% endif %}{% if o.status == 'pending' %}<label class="ko-check-all"><input id="check-all-lines" type="checkbox">{% t 'Chagua zote' 'Check all' %}</label>{% endif %}</div></div>
+        <div class="table-wrap"><table class="ko-items-table"><thead><tr><th>{% t 'Bidhaa / kipimo' 'Product / unit' %}</th><th class="ko-num">{% t 'Kiasi' 'Qty' %}</th><th class="ko-num">{% t 'Bei' 'Price' %}</th><th class="ko-num">{% t 'Punguzo' 'Discount' %}</th><th class="ko-num">{% t 'Jumla' 'Total' %}</th>{% if o.status == 'pending' %}<th>{% t 'Kagua' 'Check' %}</th>{% endif %}</tr></thead>
+        <tbody>{% for x in o.lines.all %}<tr><td><strong>{{x.label}}</strong><small>{{x.base|n}} {{x.unit.product.base_unit}} {% t 'stoo' 'base stock' %}</small></td><td class="ko-num">{{x.qty|n}}</td><td class="ko-num">{{x.price|n}}</td><td class="ko-num">{{x.discount|n}}</td><td class="ko-num"><strong>{{x.amount|n}}</strong></td>{% if o.status == 'pending' %}<td><input type="checkbox" name="line" form="verify-form" value="{{x.pk}}" required aria-label="{% t 'Kagua' 'Verify' %} {{x.label}}"></td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+        <div class="ko-item-totals"><div><span>{% t 'Jumla ndogo' 'Subtotal' %}</span><strong>{{subtotal|n}}</strong></div><div><span>{% t 'Mapunguzo ya bidhaa' 'Item discounts' %}</span><strong>−{{item_discount|n}}</strong></div><div><span>{% t 'Punguzo la oda' 'Bill discount' %}</span><strong>−{{o.bill_discount|n}}</strong></div><div class="ko-grand"><span>{% t 'Jumla ya oda' 'Order total' %}</span><strong>TZS {{o.total|n}}</strong></div></div>
+      </section>
+      {% include '_add_order_item.html' %}
+      <section class="card ko-meta-card">
+        <div class="ko-filter-head"><h2>{% t 'Taarifa za oda' 'Order information' %}</h2></div>
+        <dl class="ko-meta"><div><dt>{% t 'Mteja' 'Customer' %}</dt><dd>{% if o.customer %}{{o.customer}}{% else %}{% t 'Mteja wa kawaida' 'Walk-in customer' %}{% endif %}</dd></div><div><dt>{% t 'Simu' 'Phone' %}</dt><dd>{{o.phone|default:'—'}}</dd></div>
+        <div><dt>{% t 'Aliyeandika oda' 'Created by' %}</dt><dd>{{o.clerk.username}}</dd></div><div><dt>{% t 'Aliyekagua' 'Verified by' %}</dt><dd>{{o.verified_by.username|default:'—'}}</dd></div>
+        {% if o.sale %}<div><dt>{% t 'Risiti ya mauzo' 'Sale receipt' %}</dt><dd>{{o.sale.receipt_no}}</dd></div><div><dt>{% t 'Keshia' 'Cashier' %}</dt><dd>{{o.sale.cashier.username}}</dd></div>{% endif %}
+        {% if sms_log %}<div><dt>SMS</dt><dd><span class="sms-status sms-{{sms_log.status}}">{{sms_log.get_status_display|sw_text}}</span>{% if branch_manager %} <a class="text-link" href="{% url 'sms_history' %}?q={{o.sale.receipt_no|urlencode}}">{% t 'Historia' 'History' %}</a>{% endif %}</dd></div>{% endif %}
+        {% if o.cancelled_at %}<div><dt>{% t 'Aliyefuta' 'Cancelled by' %}</dt><dd>{{o.cancelled_by.username}}</dd></div><div><dt>{% t 'Tarehe ya kufuta' 'Cancelled at' %}</dt><dd>{{o.cancelled_at|date:'d M Y · H:i'}}</dd></div>{% endif %}
+        </dl>
+      </section>
+    </div>
+    <aside class="ko-side-column">
+      <section class="card ko-action-card">
+        <div class="ko-action-head"><span>{% t 'Jumla ya oda' 'Order amount' %}</span><strong>TZS {{o.total|n}}</strong>{% include '_status.html' %}</div>
+        {% if o.status == 'pending' %}
+          <div class="ko-action-body"><h2>{% t 'Kagua bidhaa' 'Goods verification' %}</h2><p>{% t 'Hakikisha bidhaa zote zipo. Weka tiki kwa kila bidhaa.' 'Compare the goods with the order and check each item line.' %}</p><div id="line-progress" class="ko-progress"><div><span>{% t 'Zilizokaguliwa' 'Checked' %}</span><b id="check-count">0 / {{line_count}}</b></div><progress id="check-progress" value="0" max="{{line_count}}"></progress></div>
+          <form method="post" id="verify-form">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}<button class="btn btn-primary btn-block" type="submit" name="action" value="verify" id="verify-submit" disabled>{% t 'Thibitisha bidhaa' 'Confirm all items' %} →</button></form><small>{% t 'Baada ya kukagua, mteja anaweza kulipa.' 'After verification, the order will be ready for payment.' %}</small></div>
+        {% elif o.status == 'verified' %}
+          <div class="ko-action-body"><h2>{% t 'Pokea malipo' 'Receive payment' %}</h2><form method="post" id="ko-payment">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}<input type="hidden" name="version" value="{{version}}">
+            <label>{% t 'Njia ya malipo' 'Payment method' %}<select class="form-control" data-native-select name="method"><option value="cash">{% t 'Taslimu' 'Cash' %}</option><option value="mobile_money">{% t 'Pesa kwa simu' 'Mobile money' %}</option><option value="bank">{% t 'Benki' 'Bank' %}</option><option value="debt">{% t 'Mkopo' 'Credit' %}</option></select></label>
+            <label id="ko-credit-name">{% t 'Jina la mteja' 'Customer name' %}<input class="form-control" type="text" name="customer_name" maxlength="120" value="{{o.customer}}" autocomplete="off" placeholder="{% t 'Andika jina' 'Enter name' %}"><small id="ko-credit-required" hidden>{% t 'Jina ni lazima kwa mkopo.' 'Name required for credit.' %}</small></label>
+            <label>{% t 'Simu ya SMS (si lazima)' 'Phone for SMS (optional)' %}<input class="form-control" type="tel" name="customer_phone" maxlength="50" value="{{o.phone}}" autocomplete="off"></label>
+            <div id="cash-fields"><label>{% t 'Pesa iliyopokelewa' 'Cash received' %} (TZS)<input class="form-control" type="number" name="tender" step="0.01" min="{{o.total|unlocalize}}" required placeholder="0"></label><div class="ko-change"><span>{% t 'Chenji' 'Change' %}</span><strong id="change">0</strong></div></div>
+            <label class="ko-check"><input type="checkbox" required> <span>{% t 'Nimehakikisha malipo au mkopo.' 'I confirm payment or authorized credit.' %}</span></label>
+            <button class="btn btn-primary btn-block" type="submit" name="action" value="pay">{% t 'Thibitisha na uchapishe' 'Confirm and print' %} →</button>
+          </form></div>
+        {% elif o.sale %}
+          <div class="ko-action-body"><h2>{% t 'Taarifa za malipo' 'Payment details' %}</h2>{% if o.sale.status == 'voided' %}<div class="alert error">{% t 'Mauzo yamefutwa.' 'Sale was voided.' %}</div>{% endif %}
+          <dl class="ko-payment-meta"><div><dt>{% t 'Njia' 'Method' %}</dt><dd>{{o.sale.get_payment_method_display|sw_text}}</dd></div><div><dt>{% t 'Risiti' 'Receipt' %}</dt><dd>{{o.sale.receipt_no}}</dd></div><div><dt>{% t 'Tarehe' 'Date' %}</dt><dd>{{o.sale.sold_at|date:'d M Y · H:i'}}</dd></div>{% if o.sale.payment_method == 'cash' %}<div><dt>{% t 'Iliyopokelewa' 'Received' %}</dt><dd>TZS {{o.tender|n}}</dd></div><div><dt>{% t 'Chenji' 'Change' %}</dt><dd>TZS {{o.change|n}}</dd></div>{% endif %}</dl>
+          <button type="button" class="btn btn-primary btn-block" data-kijo-print>{% t 'Chapisha risiti' 'Print receipt' %}</button></div>
+        {% else %}<div class="ko-action-body"><p>{% t 'Oda imefutwa. Bidhaa zimerudi stoo.' 'Order cancelled. Reserved stock was released.' %}</p></div>{% endif %}
+      </section>
+      {% if not o.sale and o.status != 'cancelled' %}<details class="card ko-cancel"><summary>{% t 'Futa oda' 'Cancel order' %}</summary><form method="post">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}<p>{% t 'Kaguasha bidhaa zimerudishwa kabla ya kuachia stoo.' 'Ensure all goods have been returned before releasing stock.' %}</p><label class="ko-check"><input type="checkbox" name="returned" value="yes" required><span>{% t 'Bidhaa zote zipo dukani.' 'All goods are back in stock for resale.' %}</span></label><button class="btn btn-danger btn-block" name="action" value="cancel">{% t 'Futa oda' 'Cancel order' %}</button></form></details>{% endif %}
+    </aside>
+  </div>
+</div>
+<details class="card ko-ticket-details"><summary>{% t 'Angalia risiti' 'Receipt preview' %}</summary><pre class="ko-ticket-preview">{{receipt.text}}</pre></details>
+<script>
+const lines=[...document.querySelectorAll('[name=line][form=verify-form]')];const all=document.querySelector('#check-all-lines');
+function refreshChecks(){const checked=lines.filter(x=>x.checked).length;document.querySelector('#check-count').textContent=checked+' / '+lines.length;document.querySelector('#check-progress').value=checked;all.checked=checked===lines.length;all.indeterminate=checked>0&&checked<lines.length;document.querySelector('#verify-submit').disabled=checked!==lines.length;}
+if(all){all.addEventListener('change',()=>{lines.forEach(x=>x.checked=all.checked);refreshChecks()});lines.forEach(x=>x.addEventListener('change',refreshChecks));refreshChecks();}
+const add=document.getElementById('ko-add-form');
+if(add){
+ const select=add.elements.unit_id, search=document.getElementById('ko-add-search'), qty=add.elements.quantity;
+ const options=[...select.options].slice(1).map(o=>o.cloneNode(true));
+ const sw=document.documentElement.lang==='sw';
+ const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:3});
+ function info(){
+  const opt=select.selectedOptions[0], has=opt?.value;
+  document.getElementById('ko-add-stock').textContent=has?(sw?'Stoo: ':'Available: ')+fmt(opt.dataset.stock)+' '+opt.dataset.base:'';
+  document.getElementById('ko-add-price').textContent=has?(sw?'Jumla: ':'Total: ')+'TZS '+fmt(Number(opt.dataset.price)*Number(qty.value||0)):'';
+ }
+ search.addEventListener('input',()=>{
+  const q=search.value.toLowerCase().trim(), selected=select.value;
+  select.replaceChildren(new Option(sw?'Chagua bidhaa':'Choose product',''));
+  options.filter(o=>o.textContent.toLowerCase().includes(q)).forEach(o=>select.append(o.cloneNode(true)));
+  if([...select.options].some(o=>o.value===selected))select.value=selected;
+  else if(select.options.length===2)select.selectedIndex=1;
+  info();
+ });
+ select.addEventListener('change',info);qty.addEventListener('input',info);info();
+}
+const payment=document.querySelector('#ko-payment');if(payment){const method=payment.elements.method,tender=payment.elements.tender,cash=document.querySelector('#cash-fields');function refreshPayment(){cash.hidden=method.value!=='cash';tender.disabled=cash.hidden;tender.required=!cash.hidden;const customerName=payment.elements.customer_name;customerName.required=method.value==='debt';customerName.setCustomValidity(customerName.required&&!customerName.value.trim()?(document.documentElement.lang==='sw'?'Andika jina la mteja wa mkopo.':'Enter the credit customer’s name.'):'');document.getElementById('ko-credit-required').hidden=method.value!=='debt';document.querySelector('#change').textContent=Math.max(0,Number(tender.value)-Number(tender.min)).toLocaleString('en-US',{maximumFractionDigits:2});}method.addEventListener('change',refreshPayment);tender.addEventListener('input',refreshPayment);payment.elements.customer_name.addEventListener('input',refreshPayment);refreshPayment();}
+</script>
+{% endblock %}
+{% block scripts %}{% include '_qz_client.html' %}{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% load mfp %}
+{% block page_title %}{% if en %}Purchases{% else %}Manunuzi{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if en %}Purchases{% else %}Manunuzi{% endif %}</h1><p>{% if en %}Every receipt keeps its own FIFO buying cost. Used stock cannot be silently deleted.{% else %}Kila risiti huhifadhi gharama zake. Stoo iliyotumika haiwezi kufutwa bila kumbukumbu.{% endif %}</p></div><a class="btn btn-primary" href="{% url 'purchase_create' %}">{% if en %}Receive stock{% else %}Pokea bidhaa{% endif %}</a></div>
+<section class="card"><div class="table-wrap"><table><thead><tr><th>{% if en %}Purchase{% else %}Manunuzi{% endif %}</th><th>{% if en %}Date{% else %}Tarehe{% endif %}</th><th>{% if en %}Supplier{% else %}Msambazaji{% endif %}</th><th>{% if en %}Items{% else %}Bidhaa{% endif %}</th><th>{% if en %}Total cost{% else %}Jumla ya gharama{% endif %}</th><th>{% if en %}By{% else %}Na{% endif %}</th><th class="align-right">{% if en %}Actions{% else %}Vitendo{% endif %}</th></tr></thead><tbody>
+{% for p in purchases %}
+<tr>
+  <td><span class="table-primary">PUR-{{ p.id|stringformat:'05d' }}</span><small class="cell-sub">{{ p.invoice_number|default:'No invoice' }}</small></td>
+  <td>{{ p.purchased_at|date:'d M Y H:i' }}</td>
+  <td>{{ p.supplier_name|default:'-' }}</td>
+  <td>{% for i in p.items.all %}<span class="cell-line">{{ i.product.name }} · {{ i.quantity|qty }} {{ i.unit.symbol }} @ {{ i.cost_per_unit|money }}</span>{% endfor %}</td>
+  <td>{{ p.total|money }} TZS</td><td>{{ p.created_by.username }}</td>
+  <td><div class="row-actions"><a class="btn btn-secondary btn-sm" href="{% url 'purchase_edit' p.id %}">{% if en %}Edit details{% else %}Hariri taarifa{% endif %}</a><button class="btn btn-danger-soft btn-sm" type="button" data-confirm-url="{% url 'purchase_delete' p.id %}" data-confirm-title="Delete PUR-{{ p.id|stringformat:'05d' }}?" data-confirm-text="{% if en %}KIJO FOOD LOVERS will only delete this purchase if all stock from it is still untouched. If any quantity was sold or adjusted, deletion is blocked.{% else %}Ununuzi unaweza kufutwa ikiwa stoo yake haijatumika. Mauzo au marekebisho yoyote huzuia kufuta.{% endif %}" data-confirm-label="Delete purchase">{% if en %}Delete{% else %}Futa{% endif %}</button></div></td>
+</tr>
+{% empty %}<tr><td colspan="7" class="empty">{% if en %}No purchases yet.{% else %}Bado hakuna manunuzi.{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

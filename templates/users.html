@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block page_title %}{% if en %}Users{% else %}Watumiaji{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if en %}Users{% else %}Watumiaji{% endif %}</h1><p>{% if en %}Manage Admin, Manager and Cashier accounts. System-level accounts are managed separately.{% else %}Simamia akaunti za wasimamizi wakuu, mameneja na makeshia. Akaunti za mfumo husimamiwa tofauti.{% endif %}</p></div><a class="btn btn-primary" href="{% url 'user_create' %}">{% if en %}Add user{% else %}Ongeza mtumiaji{% endif %}</a></div>
+<section class="card"><div class="table-wrap"><table><thead><tr><th>{% if en %}User{% else %}Mtumiaji{% endif %}</th><th>{% if en %}Name{% else %}Jina{% endif %}</th><th>{% if en %}Role{% else %}Wadhifa{% endif %}</th><th>{% if en %}Branch{% else %}Tawi{% endif %}</th><th>{% if en %}Status{% else %}Hali{% endif %}</th><th class="align-right">{% if en %}Actions{% else %}Vitendo{% endif %}</th></tr></thead><tbody>
+{% for u in users %}
+<tr>
+  <td><span class="table-primary">{{ u.username }}</span>{% if u == request.user %}<small class="cell-sub">{% if en %}Current account{% else %}Akaunti ya sasa{% endif %}</small>{% endif %}</td>
+  <td>{{ u.get_full_name|default:'-' }}</td>
+  <td>{{ u.profile.get_role_display|sw_text }}</td><td>{{u.profile.branch.name}}</td>
+  <td><span class="badge {% if u.is_active %}completed{% else %}voided{% endif %}">{% if u.is_active %}{% if en %}Active{% else %}Inatumika{% endif %}{% else %}{% if en %}Disabled{% else %}Imezimwa{% endif %}{% endif %}</span></td>
+  <td><div class="row-actions"><a class="btn btn-secondary btn-sm" href="{% url 'user_edit' u.id %}">{% if en %}Edit{% else %}Hariri{% endif %}</a><form method="post" action="{% url 'user_toggle' u.id %}">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}<button class="btn btn-ghost btn-sm" {% if u == request.user %}disabled{% endif %}>{% if u.is_active %}{% if en %}Disable{% else %}Zima{% endif %}{% else %}{% if en %}Enable{% else %}Wezesha{% endif %}{% endif %}</button></form><button class="btn btn-danger-soft btn-sm" type="button" {% if u == request.user %}disabled{% endif %} data-confirm-url="{% url 'user_delete' u.id %}" data-confirm-title="Delete {{ u.username }}?" data-confirm-text="{% if en %}If this user has transactions, the account will be disabled instead of removed so audit history remains intact.{% else %}Akaunti yenye miamala itazimwa ili historia ya ukaguzi ibaki.{% endif %}" data-confirm-label="Delete / disable">{% if en %}Delete{% else %}Futa{% endif %}</button></div></td>
+</tr>
+{% empty %}<tr><td colspan="6" class="empty">{% if en %}No users found.{% else %}Hakuna watumiaji.{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,434 @@
+{% extends 'base.html' %}{% load mfp %}
+
+{% block title %}Ninaowadai | {{ shop.name }}{% endblock %}
+{% block page_title %}Ninaowadai{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <h1>Ninaowadai</h1>
+    <p>{% if en %}People who owe the owner money, separate from normal business debts.{% else %}Wadaiwa wa mwenye duka wanatenganishwa na madeni ya biashara.{% endif %}</p>
+  </div>
+</div>
+
+<div class="kpi-grid">
+
+  <div class="kpi-card">
+    <span>{% if en %}Outstanding{% else %}Bado inadaiwa{% endif %}</span>
+    <strong>{{ total_outstanding|money }} <small>TZS</small></strong>
+    <em>{% if en %}Still to collect{% else %}Bado kukusanywa{% endif %}</em>
+  </div>
+
+  <div class="kpi-card">
+    <span>{% if en %}Original Amount{% else %}Kiasi cha awali{% endif %}</span>
+    <strong>{{ total_original|money }} <small>TZS</small></strong>
+    <em>{% if en %}Total recorded{% else %}Jumla iliyorekodiwa{% endif %}</em>
+  </div>
+
+  <div class="kpi-card">
+    <span>{% if en %}Collected{% else %}Zilizokusanywa{% endif %}</span>
+    <strong>{{ total_paid|money }} <small>TZS</small></strong>
+    <em>{% if en %}Payments received{% else %}Malipo yaliyopokelewa{% endif %}</em>
+  </div>
+
+  <div class="kpi-card">
+    <span>{% if en %}Open Records{% else %}Madeni yaliyo wazi{% endif %}</span>
+    <strong>{{ open_count }}</strong>
+    <em>{% if en %}Still owing{% else %}Bado anadaiwa{% endif %}</em>
+  </div>
+
+</div>
+
+
+<div class="content-grid one-two">
+
+  <!-- ADD -->
+  <section class="card form-section-card">
+
+    <div class="card-head">
+      <div>
+        <h2>{% if en %}Add Record{% else %}Ongeza taarifa{% endif %}</h2>
+        <p>{% if en %}Enter someone who owes money.{% else %}Weka jina la mdaiwa.{% endif %}</p>
+      </div>
+    </div>
+
+    <form method="post" class="form-body">
+      {% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+
+      <label>
+        {% if en %}Name{% else %}Jina{% endif %}
+        <input
+          class="form-control"
+          type="text"
+          name="name"
+          maxlength="120"
+          placeholder="{% if en %}Person name{% else %}Jina la mtu{% endif %}"
+          required
+        >
+      </label>
+
+      <label>
+        {% if en %}Phone{% else %}Simu{% endif %}
+        <input
+          class="form-control"
+          type="text"
+          name="phone"
+          maxlength="40"
+          placeholder="{% if en %}Optional{% else %}Si lazima{% endif %}"
+        >
+      </label>
+
+      <label>
+        {% if en %}Amount Owed{% else %}Kiasi kinachodaiwa{% endif %}
+        <input
+          class="form-control"
+          type="number"
+          name="amount_owed"
+          min="0.01"
+          step="0.01"
+          placeholder="0"
+          required
+        >
+      </label>
+
+      <div class="form-grid two">
+
+        <label>
+          {% if en %}Date Owed{% else %}Tarehe ya deni{% endif %}
+          <input
+            class="form-control"
+            type="date"
+            name="owed_date"
+            value="{{ today|date:'Y-m-d' }}"
+          >
+        </label>
+
+        <label>
+          {% if en %}Due Date{% else %}Tarehe ya kulipa{% endif %}
+          <input
+            class="form-control"
+            type="date"
+            name="due_date"
+          >
+        </label>
+
+      </div>
+
+      <label>
+        {% if en %}Notes{% else %}Maelezo{% endif %}
+        <textarea
+          class="form-control"
+          name="notes"
+          rows="3"
+          maxlength="240"
+          placeholder="{% if en %}Optional note...{% else %}Maelezo ya hiari...{% endif %}"
+        ></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">
+          {% if en %}Add Record{% else %}Ongeza taarifa{% endif %}
+        </button>
+      </div>
+
+    </form>
+
+  </section>
+
+
+  <!-- RECORDS -->
+  <section class="card">
+
+    <div class="card-head">
+      <div>
+        <h2>{% if en %}People Who Owe Me{% else %}Ninaowadai{% endif %}</h2>
+        <p>{% if en %}Manual balances and payments.{% else %}Salio na malipo yanayoingizwa kwa mkono.{% endif %}</p>
+      </div>
+    </div>
+
+    <div class="card compact">
+
+      <form method="get" class="toolbar">
+
+        <div class="inline-search product-search">
+
+          <input
+            class="form-control"
+            type="search"
+            name="q"
+            value="{{ q }}"
+            placeholder="{% if en %}Search name or phone...{% else %}Tafuta jina au simu...{% endif %}"
+          >
+
+          <button class="btn btn-secondary" type="submit">
+            {% if en %}Search{% else %}Tafuta{% endif %}
+          </button>
+
+        </div>
+
+        <div class="head-actions">
+
+          <a
+            href="?show=open{% if q %}&q={{ q|urlencode }}{% endif %}"
+            class="btn btn-sm {% if show == 'open' %}btn-primary{% else %}btn-secondary{% endif %}"
+          >
+            {% if en %}Open{% else %}Fungua{% endif %}
+          </a>
+
+          <a
+            href="?show=paid{% if q %}&q={{ q|urlencode }}{% endif %}"
+            class="btn btn-sm {% if show == 'paid' %}btn-primary{% else %}btn-secondary{% endif %}"
+          >
+            {% if en %}Paid{% else %}Imelipwa{% endif %}
+          </a>
+
+          <a
+            href="?show=all{% if q %}&q={{ q|urlencode }}{% endif %}"
+            class="btn btn-sm {% if show == 'all' %}btn-primary{% else %}btn-secondary{% endif %}"
+          >
+            {% if en %}All{% else %}Zote{% endif %}
+          </a>
+
+        </div>
+
+      </form>
+
+    </div>
+
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>{% if en %}Person{% else %}Mtu{% endif %}</th>
+            <th>{% if en %}Original{% else %}Ya awali{% endif %}</th>
+            <th>{% if en %}Paid{% else %}Imelipwa{% endif %}</th>
+            <th>{% if en %}Balance{% else %}Salio{% endif %}</th>
+            <th>{% if en %}Date{% else %}Tarehe{% endif %}</th>
+            <th>{% if en %}Status{% else %}Hali{% endif %}</th>
+            <th class="align-right">{% if en %}Actions{% else %}Vitendo{% endif %}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {% for item in records %}
+
+          <tr>
+
+            <td>
+              <span class="table-primary">{{ item.name }}</span>
+
+              {% if item.phone %}
+              <span class="cell-sub">{{ item.phone }}</span>
+              {% endif %}
+
+              {% if item.notes %}
+              <span class="cell-sub">{{ item.notes }}</span>
+              {% endif %}
+            </td>
+
+            <td>{{ item.amount_owed|money }}</td>
+
+            <td>{{ item.dashboard_paid|money }}</td>
+
+            <td>
+              <strong>{{ item.dashboard_balance|money }}</strong>
+            </td>
+
+            <td>
+              {{ item.owed_date|date:"d M Y" }}
+
+              {% if item.due_date %}
+              <span class="cell-sub">
+                {% if en %}Due{% else %}Inadaiwa{% endif %} {{ item.due_date|date:"d M Y" }}
+              </span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if item.dashboard_balance > 0 %}
+                <span class="badge low">{% if en %}Owing{% else %}Anadaiwa{% endif %}</span>
+              {% else %}
+                <span class="badge completed">{% if en %}Paid{% else %}Imelipwa{% endif %}</span>
+              {% endif %}
+            </td>
+
+            <td>
+
+              <div class="row-actions">
+
+                {% if item.dashboard_balance > 0 %}
+
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-receivable-payment-url="{% url 'ninaowadai_payment_create' item.pk %}"
+                  data-receivable-name="{{ item.name|escape }}"
+                  data-receivable-balance="{{ item.dashboard_balance }}"
+                >
+                  {% if en %}Payment{% else %}Malipo{% endif %}
+                </button>
+
+                {% endif %}
+
+                <button
+                  type="button"
+                  class="btn btn-danger-soft btn-sm"
+                  data-confirm-url="{% url 'ninaowadai_delete' item.pk %}"
+                  data-confirm-title="{% if en %}Delete record?{% else %}Futa taarifa?{% endif %}"
+                  data-confirm-text="Delete {{ item.name|escape }} from Ninaowadai?"
+                  data-confirm-label="Delete"
+                >
+                  {% if en %}Delete{% else %}Futa{% endif %}
+                </button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+          {% empty %}
+
+          <tr>
+            <td colspan="7" class="empty">
+              {% if en %}No records found.{% else %}Hakuna taarifa.{% endif %}
+            </td>
+          </tr>
+
+          {% endfor %}
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+</div>
+
+
+<!-- PAYMENT MODAL -->
+<div
+  class="modal"
+  id="receivablePaymentModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="receivablePaymentTitle"
+>
+
+  <div class="modal-card modal-small">
+
+    <div class="modal-head">
+
+      <div>
+        <h2 id="receivablePaymentTitle">{% if en %}Record Payment{% else %}Rekodi malipo{% endif %}</h2>
+        <p id="receivablePaymentName">{% if en %}Record money received.{% else %}Rekodi pesa ulizopokea.{% endif %}</p>
+      </div>
+
+      <button
+        class="modal-close"
+        type="button"
+        data-close-modal="receivablePaymentModal"
+        aria-label="{% if en %}Close{% else %}Funga{% endif %}"
+      >
+        ×
+      </button>
+
+    </div>
+
+
+    <form
+      method="post"
+      id="receivablePaymentForm"
+      class="modal-form stack-form"
+    >
+      {% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+
+      <div class="modal-total">
+        <span>{% if en %}Remaining balance{% else %}Salio lililobaki{% endif %}</span>
+        <strong id="receivablePaymentBalance">0 TZS</strong>
+      </div>
+
+      <label>
+        {% if en %}Amount Received{% else %}Kiasi kilichopokelewa{% endif %}
+        <input
+          class="form-control"
+          type="number"
+          name="amount"
+          id="receivablePaymentAmount"
+          min="0.01"
+          step="0.01"
+          placeholder="0"
+          required
+        >
+      </label>
+
+      <label>
+        {% if en %}Payment Method{% else %}Njia ya malipo{% endif %}
+        <select
+          class="form-control"
+          name="method"
+          required
+        >
+          {% for value, label in payment_methods %}
+          <option value="{{ value }}">
+            {{ label|sw_text }}
+          </option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        {% if en %}Reference{% else %}Kumbukumbu{% endif %}
+        <input
+          class="form-control"
+          type="text"
+          name="reference"
+          maxlength="100"
+          placeholder="{% if en %}Optional{% else %}Si lazima{% endif %}"
+        >
+      </label>
+
+      <label>
+        {% if en %}Notes{% else %}Maelezo{% endif %}
+        <input
+          class="form-control"
+          type="text"
+          name="notes"
+          maxlength="180"
+          placeholder="{% if en %}Optional{% else %}Si lazima{% endif %}"
+        >
+      </label>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-close-modal="receivablePaymentModal"
+        >
+          {% if en %}Cancel{% else %}Ghairi{% endif %}
+        </button>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+        >
+          {% if en %}Save Payment{% else %}Hifadhi malipo{% endif %}
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+{% endblock %}

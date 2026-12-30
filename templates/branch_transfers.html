@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% load shop mfp %}
+{% block page_title %}{% t 'Hamisha stoo' 'Stock transfers' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% t 'Hamisha stoo' 'Stock transfers' %}</h1><p>{% t 'Hamisha bidhaa kutoka' 'Move goods from' %} {{active_branch.name}} {% t 'kwenda tawi jingine.' 'to another branch.' %}</p></div><a class="btn btn-secondary" href="{% url 'branches' %}">{% t 'Matawi' 'Branches' %}</a></div>
+<section class="card"><div class="card-head"><h2>{% t 'Hamisha bidhaa' 'Move stock' %}</h2></div>
+{% if destinations %}
+<form class="form-body" method="post">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+<input type="hidden" name="transfer_key" value="{{transfer_key}}">
+<div class="form-grid two">
+<label>{% t 'Kutoka' 'From' %}<input class="form-control" value="{{active_branch.name}}" readonly></label>
+<label>{% t 'Kwenda' 'To' %}<select name="destination" class="form-control" required><option value="">{% t 'Chagua tawi' 'Select branch' %}</option>{% for b in destinations %}<option value="{{b.pk}}">{{b.name}}</option>{% endfor %}</select></label>
+<label>{% t 'Bidhaa na kipimo' 'Product and unit' %}<select name="unit" data-product-search="true" class="form-control" required><option value="">{% t 'Chagua bidhaa' 'Select product' %}</option>{% for u in units %}{% if u.available > 0 %}<option value="{{u.pk}}">{{u.product.name}} · {{u.name}} ({{u.available|qty}} {{u.product.base_unit}} {% t 'ipo' 'available' %})</option>{% endif %}{% endfor %}</select></label>
+<label>{% t 'Kiasi kwa kipimo ulichochagua' 'Quantity in selected unit' %}<input class="form-control" type="number" name="quantity" min="0.001" step="0.001" required placeholder="0"></label>
+</div><label>{% t 'Maelezo (si lazima)' 'Note (optional)' %}<input class="form-control" name="note" maxlength="180"></label>
+<div class="form-actions"><button class="btn btn-primary" type="submit">{% t 'Hamisha' 'Transfer' %}</button></div>
+</form>
+{% else %}<div class="form-body"><p>{% t 'Ongeza tawi lingine kabla ya kuhamisha stoo.' 'Add another branch before transferring stock.' %}</p><a href="{% url 'branch_create' %}" class="btn btn-primary">{% t 'Ongeza tawi' 'Add branch' %}</a></div>{% endif %}
+</section>
+<section class="card"><div class="card-head"><h2>{% t 'Historia ya uhamisho' 'Transfer history' %}</h2></div><div class="table-wrap"><table><thead><tr><th>{% t 'Namba / Tarehe' 'Reference / Date' %}</th><th>{% t 'Kutoka' 'From' %}</th><th>{% t 'Kwenda' 'To' %}</th><th>{% t 'Bidhaa' 'Product' %}</th><th>{% t 'Kiasi' 'Quantity' %}</th><th>{% t 'Mhudumu' 'Staff' %}</th></tr></thead><tbody>
+{% for r in history %}<tr><td>TRF-{{r.pk|stringformat:'06d'}}<small class="cell-sub">{{r.created_at|date:'d/m/Y H:i'}}</small></td><td>{{r.source.name}}</td><td>{{r.destination.name}}</td><td>{{r.product.name}}{% if r.note %}<small class="cell-sub">{{r.note}}</small>{% endif %}</td><td>{{r.quantity_base|qty}} {{r.product.base_unit}}</td><td>{{r.created_by.username}}</td></tr>{% empty %}<tr><td colspan="6" class="empty">{% t 'Hakuna uhamisho.' 'No stock transfers.' %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

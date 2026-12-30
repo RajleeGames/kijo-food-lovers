@@ -1,0 +1,19 @@
+.lang{display:inline-flex;gap:2px;border-radius:7px;padding:2px;border:1px solid var(--border,#dde8e6);margin:0;white-space:nowrap}
+.lang button{font:500 11px/1.45 inherit;font-size:11px;border:none;background:transparent;color:var(--text,#15473d);cursor:pointer;padding:6px;border-radius:5px}
+.lang .active{background:var(--primary,#0d6355);color:white}
+.wl-login-panel .lang{margin-bottom:16px}
+.ko-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:16px 0}
+.ko-row input,.ko-row select,.ko-panel input:not([type=checkbox]),.ko-panel select{padding:10px 12px;border:1px solid #d5e2df;border-radius:7px;font:inherit;min-width:0;max-width:100%;background:white}
+.ko-panel,.ticket{width:min(100%,610px);margin:16px auto;padding:22px;line-height:1.6}
+.ko-panel label,.ko-panel input:not([type=checkbox]){display:block;margin:12px 0}
+.ko-panel label,.ko-panel summary{cursor:pointer}
+.ko-panel input[type=checkbox]{width:17px;height:17px;vertical-align:middle;accent-color:#14685d}
+.ticket table{width:100%;min-width:0;margin:16px 0}
+.ticket td,.ticket th{white-space:normal;padding:8px 4px}
+.ticket td:not(:first-child),.ticket th:not(:first-child){white-space:nowrap;text-align:right}
+.ko-pill{padding:5px 8px;background:#e5f6ee;color:#155846;border-radius:6px}
+.ko-pill.pending,.ko-pill.credit{background:#fff1c7;color:#885909}
+.ko-pill.cancelled,.ko-pill.voided{background:#ffe8e5;color:#943327}
+@media(max-width:760px){.topbar:has(.lang) .online-state,.topbar:has(.lang) .date-chip{display:none}.ticket{padding:9px}.ticket td,.ticket th{font-size:11px;padding:6px 2px}.lang button{padding:5px 3px}.topbar-title{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}}
+@media print{body:has(.ticket) :is(.sidebar,.topbar,.tools,.messages,.mfp-page-loader,.modal,.sidebar-overlay){display:none!important}body:has(.ticket),body:has(.ticket) :is(main,.page-content,.app-shell,.ticket){display:block!important;position:static!important;visibility:visible!important;margin:0!important;padding:0!important;width:100%!important;height:auto!important;overflow:visible!important;box-shadow:none!important;border:none!important;color:#000!important;background:white!important}body:has(.ticket) .ticket{max-width:72mm;font:10pt/1.35 Arial}body:has(.ticket) .ticket *{visibility:visible!important;color:black!important}body:has(.ticket) .ticket table{min-width:0;width:100%}body:has(.ticket) .ticket :is(td,th){padding:5px 1px;font-size:8pt}body:has(.ticket) .ticket tr{break-inside:avoid}}
+.wl-login-v9 .wl-login-hero{background-image:none}

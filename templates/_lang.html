@@ -1,0 +1,5 @@
+{% load static shop %}
+<form class="lang" method="post" action="/language/" aria-label="{% t 'Chagua lugha' 'Choose language' %}">{% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}<input type="hidden" name="back" value="{{request.get_full_path}}">
+  <button name="lang" value="sw" class="{% if not en %}active{% endif %}" title="Kiswahili" aria-label="Kiswahili" aria-pressed="{% if en %}false{% else %}true{% endif %}"><img src="{% static 'core/flags/tz.svg' %}" alt="" width="24" height="16"></button>
+  <button name="lang" value="en" class="{% if en %}active{% endif %}" title="English" aria-label="English" aria-pressed="{% if en %}true{% else %}false{% endif %}"><img src="{% static 'core/flags/gb.svg' %}" alt="" width="24" height="16"></button>
+</form>

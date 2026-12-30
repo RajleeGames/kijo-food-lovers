@@ -1,0 +1,82 @@
+{% extends 'base.html' %}{% load shop %}
+{% block page_title %}{% t 'Mipangilio' 'Settings' %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{% t 'Mipangilio ya biashara' 'Business settings' %}</h1><p>{% t 'Taarifa za duka, risiti na nembo.' 'Store details, receipts and branding.' %}</p></div>
+  <div class="head-actions">
+    <a class="btn btn-secondary" href="{% url 'printer_setup' %}">{% t 'Printer ya risiti' 'Receipt printer' %}</a>
+    <button class="btn btn-primary" type="submit" form="business-settings-form">{% t 'Hifadhi' 'Save settings' %}</button>
+  </div>
+</div>
+
+<section class="card settings-card receipt-settings-card">
+  <form method="post" enctype="multipart/form-data" class="settings-form" id="business-settings-form">
+    {% csrf_token %}{% if active_branch %}<input type="hidden" name="branch_context" value="{{active_branch.pk}}">{% endif %}
+    {% if form.errors %}<div class="alert error">{% t 'Angalia taarifa hapa chini.' 'Check the fields below.' %}{{ form.errors }}</div>{% endif %}
+    <section aria-labelledby="receipt-settings-title">
+      <div class="settings-section-title"><h2 id="receipt-settings-title">{% t 'Taarifa za risiti' 'Receipt details' %}</h2><p>{% t 'Zitaonekana kwenye oda na risiti za mauzo.' 'These appear on order and sales receipts.' %}</p></div>
+      <div class="receipt-settings-grid">
+        <div class="receipt-settings-fields">
+          <label>{% t 'Jina la biashara' 'Business name' %}{{ form.name }}</label>
+          <label>{% t 'Eneo la duka' 'Store location / address' %}{{ form.address }}</label>
+          <div class="form-grid two">
+            <label>{% t 'Simu / Mawasiliano' 'Contact phone' %}{{ form.phone }}</label>
+            <label>TIN{{ form.tin }}</label>
+          </div>
+          <label>{% t 'Ujumbe wa mwisho wa risiti' 'Receipt footer' %}{{ form.receipt_footer }}</label>
+        </div>
+        <div class="receipt-head-preview">
+          <h3>{% t 'Muonekano wa risiti' 'Receipt preview' %}</h3>
+          <div class="receipt-preview-paper" id="receipt-header-preview" data-phone-label="{% t 'Simu' 'Phone' %}">
+            <strong id="preview-name">{{form.name.value|default_if_none:''|upper}}</strong>
+            <span id="preview-address" {% if not form.address.value %}hidden{% endif %}>{{form.address.value|default_if_none:''}}</span>
+            <span id="preview-phone" {% if not form.phone.value %}hidden{% endif %}>{% t 'Simu' 'Phone' %}: {{form.phone.value|default_if_none:''}}</span>
+            <span id="preview-tin" {% if not form.tin.value %}hidden{% endif %}>TIN: {{form.tin.value|default_if_none:''}}</span>
+            <div class="preview-dash"></div>
+            <span>{% t 'RISITI YA MAUZO' 'SALES RECEIPT' %}</span>
+          </div>
+          <p>{% t 'Risiti za mauzo yaliyokamilika zinabaki na taarifa zake za awali.' 'Completed sales keep their original recorded details.' %}</p>
+        </div>
+      </div>
+    </section>
+    <div class="form-divider"></div>
+    <div class="settings-section-title"><h2>{% t 'Nembo na picha' 'Branding' %}</h2></div>
+    <div class="settings-logo-row">
+      <div class="settings-logo-preview" id="logoPreview">{% if shop.logo %}<img src="{{ shop.logo.url }}" alt="Logo">{% else %}<span>KF</span>{% endif %}</div>
+      <div class="settings-logo-copy">
+        <h2>{% t 'Nembo ya biashara' 'Business logo' %}</h2>
+        <p>{% t 'Inaonekana kwenye menyu na ukurasa wa kuingia.' 'Shown in the sidebar and on the login page.' %}</p>
+        {{ form.logo }}
+      </div>
+    </div>
+    <div class="settings-login-photo">
+      <div class="settings-login-photo-preview" id="loginBackgroundPreview">{% if shop.login_background %}<img src="{{ shop.login_background.url }}" alt="Login photo">{% else %}<span>{% t 'Hakuna picha iliyowekwa' 'No custom photograph' %}</span>{% endif %}</div>
+      <div>
+        <h2>{% t 'Picha ya ukurasa wa kuingia' 'Login background' %}</h2>
+        <p>{% t 'Pakia picha ya duka ya JPG, PNG au WebP hadi MB 8.' 'Upload a JPG, PNG or WebP store photo up to 8 MB.' %}</p>
+        {{ form.login_background }}
+      </div>
+    </div>
+    <div class="form-divider"></div>
+    <div class="settings-section-title"><h2>{% t 'Mipangilio mingine' 'Other settings' %}</h2></div>
+    <div class="form-grid two">
+      <label>{% t 'Tovuti' 'Website' %}{{ form.domain }}</label>
+      <label>{% t 'Sarafu' 'Currency' %}{{ form.currency }}</label>
+      <label>{% t 'Kiwango cha stoo ndogo' 'Default low-stock level' %}{{ form.low_stock_default }}</label>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">{% t 'Hifadhi mipangilio' 'Save settings' %}</button></div>
+  </form>
+</section>
+<script>
+(() => {
+  const preview = document.getElementById('receipt-header-preview');
+  const fields = [['name','',true],['address','',false],['phone',preview.dataset.phoneLabel+': ',false],['tin','TIN: ',false]];
+  for (const [field,prefix,upper] of fields) {
+    const input=document.getElementById('id_'+field), output=document.getElementById('preview-'+field);
+    if(!input||!output)continue;
+    const update=()=>{const value=input.value.trim();output.hidden=!value;output.textContent=value?prefix+(upper?value.toUpperCase():value):'';};
+    input.addEventListener('input',update);update();
+  }
+})();
+</script>
+{% endblock %}
